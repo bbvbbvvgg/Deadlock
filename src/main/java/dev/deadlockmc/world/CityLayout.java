@@ -18,12 +18,12 @@ public final class CityLayout {
         Lane(int sign,String label,String color){this.sign=sign;this.label=label;this.color=color;}
         public int x(int z){int a=Math.abs(z);return sign*(a<=54?47:a<=78?47-(a-54)*15/24:Math.max(3,32-(a-78)*29/18));}
         public Point ground(int z){return new Point(x(z),FLOOR+1,z);}
-        public List<Point> rail(){var pts=new ArrayList<Point>();for(int z:new int[]{-96,-78,-54,-27,0,27,54,78,96})pts.add(ground(z).up(6));return List.copyOf(pts);}
+        public List<Point> rail(){var pts=new ArrayList<Point>();for(int z:new int[]{-96,-78,-54,-27,0,27,54,78,96})pts.add(ground(z).up(8));return List.copyOf(pts);}
     }
     public static Point base(int team){return new Point(0,FLOOR+1,team==0?-100:100);}
     public static Point stand(Lane lane,int team,int zabs,int off){int z=(team==0?-1:1)*zabs;return new Point(lane.x(z)+off,FLOOR+1,z);}
     public static final List<Place> SHOPS=List.of(
-        new Place("archmother spawn",new Point(9,81,-98)),new Place("hidden king spawn",new Point(-9,81,98)),
+        new Place("hidden king west fountain",new Point(9,81,-98)),new Place("archmother east fountain",new Point(-9,81,98)),
         new Place("york curiosity",new Point(-55,81,-26)),new Place("york curiosity",new Point(-55,81,26)),
         new Place("broadway curiosity",new Point(8,81,-26)),new Place("broadway curiosity",new Point(8,81,26)),
         new Place("greenwich curiosity",new Point(55,81,-26)),new Place("greenwich curiosity",new Point(55,81,26)));

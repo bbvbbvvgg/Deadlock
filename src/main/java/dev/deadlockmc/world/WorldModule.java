@@ -1,6 +1,5 @@
 package dev.deadlockmc.world;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
 import dev.deadlockmc.api.*;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -13,7 +12,6 @@ import net.minecraft.entity.*;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.entity.effect.*;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -29,7 +27,6 @@ import net.minecraft.util.math.*;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.RaycastContext;
 import net.minecraft.util.hit.HitResult;
-import net.minecraft.world.World;
 import java.util.*;
 import static dev.deadlockmc.world.CityLayout.*;
 
@@ -40,12 +37,12 @@ public final class WorldModule implements WorldHooks, SpawnProvider, ObjectivePr
     private Round r;
     private WorldModule(MatchAccess match){this.match=match;}
     public static void initServer(MatchAccess match){
-        var m=new WorldModule(match);
+        WorldArt.register();var m=new WorldModule(match);
         Services.register(WorldHooks.class,m);Services.register(SpawnProvider.class,m);Services.register(ObjectiveProgress.class,m);
         ServerTickEvents.END_SERVER_TICK.register(s->{if(m.r!=null&&match.active())m.r.tick();});
         ServerLivingEntityEvents.AFTER_DEATH.register((e,src)->{if(m.r!=null&&e.getWorld()==m.r.w)m.r.onDeath(e,src);});
         ServerEntityEvents.ENTITY_LOAD.register((e,w)->{if(isArena(w)&&e.getCommandTags().contains(ACTOR)&&(m.r==null||!e.getCommandTags().contains(m.r.token)))w.getServer().execute(()->{if(!e.isRemoved())e.discard();});});
-        ServerLifecycleEvents.SERVER_STOPPING.register(s->{if(m.r!=null)m.r.shutdown();m.r=null;});
+        ServerLifecycleEvents.SERVER_STOPPING.register(s->{if(m.r!=null)m.r.shutdown(true);m.r=null;});
         CommandRegistrationCallback.EVENT.register((d,reg,env)-> d.register(CommandManager.literal("dlworld").then(CommandManager.literal("status")
             .executes(c->{c.getSource().sendFeedback(()->Text.literal(m.r==null?"cursed apple: idle":m.r.status()),false);return 1;})).then(CommandManager.literal("map")
             .executes(c->{c.getSource().sendFeedback(()->Text.literal("york • west | broadway • mid | greenwich • east. bases (0,81,±100). shops at z=±26. mid boss lies below times square; stairs on the west side."),false);return 1;}))));
@@ -74,7 +71,7 @@ public final class WorldModule implements WorldHooks, SpawnProvider, ObjectivePr
     static final class Actor {
         final MobEntity e;final Role role;final int team;final Lane lane;final Point home;
         final String name;final int tier; Siege.Objective objective;
-        int fire,action,shop,skill,expiry,orbsFor,orbValue,homeLife;boolean retreat;
+        int fire,action,shop,skill,expiry,orbsFor,orbValue,homeLife;boolean retreat;net.minecraft.entity.decoration.DisplayEntity.ItemDisplayEntity display;
         Actor(MobEntity e,Role role,int team,Lane lane,Point home,String name,int tier){this.e=e;this.role=role;this.team=team;this.lane=lane;this.home=home;this.name=name;this.tier=tier;}
     }
     static final class Round {
@@ -111,7 +108,9 @@ public final class WorldModule implements WorldHooks, SpawnProvider, ObjectivePr
                 if(plan!=null){
                     int placed=0,scanned=0;var mutable=new BlockPos.Mutable();
                     while(cursor<CityBlocks.N&&placed<2400&&scanned++<180000){int i=cursor++;var mat=plan.get(i);if(mat==CityBlocks.M.AIR)continue;
-                        w.setBlockState(mutable.set(plan.x(i),plan.y(i),plan.z(i)),palette[mat.ordinal()],Block.NOTIFY_LISTENERS|Block.FORCE_STATE);placed++;}
+                        BlockState state=palette[mat.ordinal()];
+                        if(mat==CityBlocks.M.CHAIN&&plan.y(i)==89)state=state.with(net.minecraft.state.property.Properties.AXIS,Direction.Axis.Z);
+                        w.setBlockState(mutable.set(plan.x(i),plan.y(i),plan.z(i)),state,Block.NOTIFY_LISTENERS|Block.FORCE_STATE);placed++;}
                     if(cursor<CityBlocks.N)return;
                     saved.cityVersion=CITY_VERSION;saved.markDirty();plan=null;
                 }
@@ -126,7 +125,7 @@ public final class WorldModule implements WorldHooks, SpawnProvider, ObjectivePr
                 for(Actor a:new ArrayList<>(actors.values())){if(!a.e.isAlive()||a.e.isRemoved())continue;think(a);}
                 environmental();
             }
-            if(age%60==0)actors.values().removeIf(a->{if(a.e.isRemoved()){m.unregisterActor(a.e);return true;}return false;});
+            if(age%60==0)actors.values().removeIf(a->{if(a.e.isRemoved()){if(a.display!=null)a.display.discard();m.unregisterActor(a.e);return true;}return false;});
         }
         private void registerRails(){Services.find(RailService.class).ifPresent(r->{r.clearRails(w);
             for(var l:Lane.values())for(int t=0;t<2;t++){
@@ -162,7 +161,7 @@ public final class WorldModule implements WorldHooks, SpawnProvider, ObjectivePr
         }
         Actor objective(Siege.Objective o){var a=spawn(Role.OBJECTIVE,o.team(),o.lane(),o.pos(),o.kind().name().toLowerCase(Locale.ROOT).replace('_',' '),o.kind().ordinal());
             if(a!=null){a.objective=o;lock(a);}return a;}
-        void lock(Actor a){boolean locked=!siege.vulnerable(a.objective);a.e.setInvulnerable(locked);if(locked)a.e.addCommandTag("deadlockmc_locked");else a.e.removeCommandTag("deadlockmc_locked");}
+        void lock(Actor a){boolean locked=!siege.vulnerable(a.objective);a.e.setInvulnerable(locked);if(locked)a.e.addCommandTag("deadlockmc_locked");else a.e.removeScoreboardTag("deadlockmc_locked");}
         Actor spawn(Role role,int t,Lane lane,Point p,String name,int tier){
             if(actors.size()>=MAX_UNITS&&(role==Role.TROOPER||role==Role.MEDIC||role==Role.ORB))return null;
             boolean peace=w.getDifficulty()==Difficulty.PEACEFUL;
@@ -196,10 +195,11 @@ public final class WorldModule implements WorldHooks, SpawnProvider, ObjectivePr
             NbtCompound n=new NbtCompound();e.writeNbt(n);n.putString("DeathLootTable","minecraft:empty");e.readNbt(n);
             Actor a=new Actor(e,role,t,lane,p,name,tier);actors.put(e.getUuid(),a);
             if(!w.spawnEntity(e)){actors.remove(e.getUuid());return null;}
-            if(role!=Role.BOT)m.registerNpc(e,t);return a;
+            if(role!=Role.BOT)m.registerNpc(e,t);a.display=WorldArt.show(w,a,token);if(role==Role.CRYSTAL)a.expiry=age+1200;return a;
         }
-        void remove(Actor a){actors.remove(a.e.getUuid());m.unregisterActor(a.e);a.e.discard();}
-        void shutdown(){ended=true;if(urnCarrier!=null&&w.getEntity(urnCarrier) instanceof LivingEntity bearer)bearer.removeCommandTag("deadlockmc_urn_carrier");for(Actor a:new ArrayList<>(actors.values()))remove(a);pending.clear();portalCd.clear();lastPos.clear();
+        void remove(Actor a){if(a.display!=null)a.display.discard();actors.remove(a.e.getUuid());m.unregisterActor(a.e);a.e.discard();}
+        void shutdown(){shutdown(false);}
+        void shutdown(boolean preserveRoster){ended=true;if(urnCarrier!=null&&w.getEntity(urnCarrier) instanceof LivingEntity bearer)bearer.removeScoreboardTag("deadlockmc_urn_carrier");for(Actor a:new ArrayList<>(actors.values())){if(preserveRoster&&a.role==Role.BOT){actors.remove(a.e.getUuid());a.e.discard();}else remove(a);}pending.clear();portalCd.clear();lastPos.clear();
             Services.find(RailService.class).ifPresent(rs->rs.clearRails(w));unpin();}
         String status(){return "city "+(ready?"ready":("building "+(100*cursor/CityBlocks.N)+"%"))+" | waves "+waves+" | actors "+actors.size()+" | objectives down "+siege.snapshot().size()+" | souls secured/denied "+secured+"/"+denied+" | tick "+age;}
         void say(String s){for(var p:w.getPlayers())p.sendMessage(Text.literal(s).formatted(Formatting.GOLD),false);}
@@ -313,7 +313,7 @@ public final class WorldModule implements WorldHooks, SpawnProvider, ObjectivePr
         void onDeath(LivingEntity e,DamageSource cause){
             if(ended)return;
             if(Objects.equals(urnCarrier,e.getUuid()))dropUrn(e);
-            Actor a=actors.remove(e.getUuid());if(a==null)return;
+            Actor a=actors.remove(e.getUuid());if(a==null)return;if(a.display!=null)a.display.discard();
             LivingEntity killer=cause.getAttacker() instanceof LivingEntity l?l:e.getAttacker();
             int kt=killer==null?-1:m.team(killer);
             switch(a.role){
@@ -374,13 +374,13 @@ public final class WorldModule implements WorldHooks, SpawnProvider, ObjectivePr
                     if(goal.distance2(e.getX(),e.getY(),e.getZ())<20){
                         int team=m.team(e);var enemy=nearestHero(1-team,new Vec3d(goal.x(),goal.y(),goal.z()),5);
                         if(enemy==null){if(urnTeam!=team)urnHold=0;urnTeam=team;urnHold+=4;}
-                        if(urnHold>=100){rewardTeam(team,250);say("urn delivered • team "+team);e.removeCommandTag("deadlockmc_urn_carrier");urnLive=false;urnCarrier=null;urnWest=!urnWest;nextUrn=age+6000;}
+                        if(urnHold>=100){rewardTeam(team,250);say("urn delivered • team "+team);e.removeScoreboardTag("deadlockmc_urn_carrier");urnLive=false;urnCarrier=null;urnWest=!urnWest;nextUrn=age+6000;}
                     }else{urnHold=0;urnTeam=-1;}
                 }
             }
         }
         void dropUrn(LivingEntity e){
-            urnCarrier=null;e.removeCommandTag("deadlockmc_urn_carrier");urnHold=0;urnTeam=-1;
+            urnCarrier=null;e.removeScoreboardTag("deadlockmc_urn_carrier");urnHold=0;urnTeam=-1;
             urnDrop=inside(e.getBlockX(),e.getBlockZ())&&e.getBlockY()>=69?new Point(e.getBlockX(),e.getBlockY(),e.getBlockZ()):(urnWest?URN_WEST:URN_EAST);
         }
     }
