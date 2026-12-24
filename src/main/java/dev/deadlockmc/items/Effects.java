@@ -16,14 +16,13 @@ final class Effects {
     record Buff(String source,String key,double amount,long until,boolean harmful){}
     private final Map<UUID,List<Buff>> buffs=new HashMap<>();
     private final Map<UUID,Map<String,Long>> procTimes=new HashMap<>();
-    private final Map<UUID,List<Egg>> eggs=new HashMap<>();
-    record Egg(long clock){}
+    private final ProcTracker procs=new ProcTracker();
     record TickTask(long due,Runnable task){}
     private final PriorityQueue<TickTask> tasks=new PriorityQueue<>(Comparator.comparingLong(TickTask::due));
     private final Set<UUID> tribute=new HashSet<>();
     Effects(ShopRuntime runtime){r=runtime;}
     long now(){return r.game.tick();}
-    void clear(){buffs.clear();procTimes.clear();tasks.clear();tribute.clear();eggs.clear();}
+    void clear(){buffs.clear();procTimes.clear();tasks.clear();tribute.clear();procs.clear();}
     double value(LivingEntity a,String key){var l=buffs.get(a.getUuid());if(l==null)return 0;
         double v=0;for(Buff b:l)if(b.until>now()&&b.key.equals(key))v+=b.amount;return v;}
     void buff(LivingEntity a,String source,String key,double amt,int ticks,boolean harmful){
@@ -70,7 +69,7 @@ final class Effects {
     void shield(LivingEntity t,double health,int dur){if(!valid(t))return;float before=t.getAbsorptionAmount();float add=(float)Math.max(0,health/40d);float total=Math.max(before,add);
         t.setAbsorptionAmount(total);later(dur,()->{if(valid(t)&&t.getAbsorptionAmount()<=total)t.setAbsorptionAmount(Math.min(before,t.getAbsorptionAmount()));});}
     boolean proc(LivingEntity a,String effect,long delay){var m=procTimes.computeIfAbsent(a.getUuid(),k->new HashMap<>());if(m.getOrDefault(effect,0L)>now())return false;m.put(effect,now()+Math.max(1,delay));return true;}
-    void tick(){long t=now();while(!tasks.isEmpty()&&tasks.peek().due<=t)tasks.remove().task.run();
+    void tick(){long t=now();if(t%200==0)procs.trim(t);while(!tasks.isEmpty()&&tasks.peek().due<=t)tasks.remove().task.run();
         if(t%20==0){buffs.values().forEach(l->l.removeIf(b->b.until<=t));buffs.values().removeIf(List::isEmpty);
             procTimes.values().forEach(m->m.values().removeIf(end->end<=t));procTimes.values().removeIf(Map::isEmpty);
             if(!tribute.isEmpty())for(var a:r.game.participants())if(tribute.contains(a.getUuid())){
@@ -131,6 +130,7 @@ final class Effects {
     float beforeHit(LivingEntity a,LivingEntity b,DamageService.Kind kind,float hp,boolean head){
         if(!r.member(a)||!foe(a,b)||hp<=0)return hp;double out=hp;
         for(String id:r.build(a).ids()){var i=r.catalog.find(id);
+            if(kind==DamageService.Kind.SPIRIT&&id.equals("upgrade_escalating_exposure"))out+=hp*procs.exposure(new ProcTracker.Pair(a.getUuid(),b.getUuid()),now())*i.number("MagicIncreasePerStack",4.5)/100;
             if(kind==DamageService.Kind.BULLET){
                 if(i.tuning().containsKey("CloseRangeBonusWeaponPower")&&a.squaredDistanceTo(b)<=Math.pow(i.number("CloseRangeBonusDamageRange",15),2))out+=hp*i.number("CloseRangeBonusWeaponPower",0)/100;
                 if(i.tuning().containsKey("LongRangeBonusWeaponPower")&&a.squaredDistanceTo(b)>=Math.pow(i.number("LongRangeBonusWeaponPowerMinRange",15),2))out+=hp*i.number("LongRangeBonusWeaponPower",0)/100;
@@ -139,14 +139,20 @@ final class Effects {
             }
         }return (float)Math.min(10000,out);
     }
+    void knockedOut(LivingEntity who){
+        if(who==null||!r.ready()||who.getWorld()!=r.game.world()||r.game.hero(who).isBlank())return;
+        for(UUID id:procs.reap(who.getUuid(),now()))if(r.game.world().getEntity(id) instanceof LivingEntity a&&r.member(a)&&r.build(a).owns("upgrade_healbane"))
+            heal(a,r.catalog.find("healbane").number("HealOnKill",170)/40);
+    }
     void onHit(LivingEntity a,LivingEntity b,DamageService.Kind kind,float lost,boolean head){
-        if(!foe(a,b))return;
+        if(!valid(a)||b==null||b.getWorld()!=r.game.world()||!r.game.enemies(a,b))return;
         if(kind==DamageService.Kind.BULLET&&value(b,"return_bullet")>0)hit(b,a,lost*value(b,"return_bullet"));
         else if(kind==DamageService.Kind.SPIRIT&&value(b,"return_spirit")>0)hit(b,a,lost*value(b,"return_spirit"));
         if(!r.member(a))return;ShopBuild build=r.build(a);boolean bullet=kind==DamageService.Kind.BULLET,spirit=kind==DamageService.Kind.SPIRIT,melee=kind==DamageService.Kind.MELEE;
         if(bullet&&value(a,"split_shot")>0&&proc(a,"split_hit",2)){
             Vec3d dir=b.getPos().subtract(a.getPos()).normalize();for(var e:around(a,b.getPos(),10,false).stream().filter(e->e!=b&&e.getPos().subtract(a.getPos()).normalize().dotProduct(dir)>.9).limit(4).toList())hit(a,e,lost*.5);
         }
+        var pair=new ProcTracker.Pair(a.getUuid(),b.getUuid());
         for(String id:build.ids()){
             var i=r.catalog.find(id);int d=ticks(i,"AbilityDuration",6);
             switch(id){
@@ -160,14 +166,23 @@ final class Effects {
             case "upgrade_lifestrike_gauntlets","upgrade_boxing_glove" -> {if(melee&&proc(a,id,i.cooldown())){double scale=r.isHero(b)?1:i.number("NonHeroHealPct",30)/100;heal(a,scale*(i.number("LifestrikeHeal",i.number("LifestealHeal",100))/40+lost*i.number("LifestealHealPercent",0)/100));if(i.tuning().containsKey("SlowPercent"))slow(b,id,i.number("SlowPercent",48),ticks(i,"SlowDuration",2.5));}}
             case "upgrade_acolytes_glove","upgrade_spirit_snatch" -> {if(melee&&proc(a,id,i.cooldown())){buff(b,id,"spirit_resist",i.number("TechArmorDamageReduction",-6)/100,d,true);buff(b,id,"spirit_power",i.number("TechPowerReduction",0),d,true);buff(a,id,"spirit_power",i.number("TechPowerGain",0),d,false);buff(a,id,"spirit_resist",i.number("TechArmorGain",0)/100,d,false);hit(a,b,i.number("SpiritDamage",40)/40);}}
             case "upgrade_bullet_resist_shredder" -> {if(spirit)buff(b,id,"bullet_resist",i.number("BulletArmorReduction",-10)/100,d,true);}
-            case "upgrade_magic_vulnerability","upgrade_escalating_exposure" -> {if(spirit)buff(b,id,"spirit_resist",i.number("TechArmorDamageReduction",-8)/100,d,true);}
+            case "upgrade_magic_vulnerability","upgrade_escalating_exposure" -> {if(spirit){buff(b,id,"spirit_resist",i.number("TechArmorDamageReduction",-8)/100,d,true);
+                if(id.equals("upgrade_escalating_exposure"))procs.expose(pair,now(),(int)i.number("MaxStacks",12),ticks(i,"ProcCooldown",.7),d);}}
+            case "upgrade_spirit_burn" -> {if(spirit&&procs.burn(pair,now(),lost,i.number("DamageThreshold",500)/40,ticks(i,"DamageThresholdDuration",5),ticks(i,"ImmunityDuration",20))){
+                int dur=ticks(i,"DebuffDuration",7),step=ticks(i,"TickRate",.5);double scale=r.isHero(b)?1:i.number("DamagePctVsNonHeroes",50)/100;
+                Vec3d center=b.getPos();particles(center,true,12);for(var other:around(a,center,i.number("ExplosionRadius",3),false))
+                    hit(a,other,i.number("ExplosionDamage",50)/40*(r.isHero(other)?1:i.number("DamagePctVsNonHeroes",50)/100));
+                buff(b,id,"healing_received_mult",i.number("HealAmpReceivePenaltyPercent",-70)/100,dur,true);
+                periodic(dur,step,()->{if(foe(a,b)){hit(a,b,scale*i.number("DPS",24)/40*step/20);particles(b.getPos(),true,2);}});
+            }}
             case "upgrade_magic_slow" -> {if(spirit)slow(b,id,i.number("MovementSpeedSlow",24),d);}
             case "upgrade_suppressor" -> {if(spirit)buff(b,id,"fire_rate_mult",-i.number("FireRateSlow",28)/100,d,true);}
-            case "upgrade_healbane" -> {if(spirit){buff(b,id,"healing_received_mult",i.number("HealAmpReceivePenaltyPercent",-35)/100,d,true);if(!b.isAlive())heal(a,i.number("HealOnKill",170)/40);}}
+            case "upgrade_healbane" -> {if(spirit){buff(b,id,"healing_received_mult",i.number("HealAmpReceivePenaltyPercent",-35)/100,d,true);if(!r.game.hero(b).isBlank())procs.bane(pair,now(),d);}}
             case "upgrade_tech_defense_shredders","upgrade_spellslinger_headshots" -> {if(bullet)buff(b,id,"spirit_resist",i.number("TechArmorDamageReduction",-8)/100,ticks(i,"DebuffDuration",8),true);}
             case "upgrade_close_quarter_combat" -> {if(bullet&&a.squaredDistanceTo(b)<=Math.pow(i.number("CloseRangeBonusDamageRange",15),2))slow(b,id,i.number("SlowPercent",20),ticks(i,"SlowDuration",2.5));}
             case "upgrade_hollow_point_rounds" -> {if(bullet&&a.getHealth()>a.getMaxHealth()*i.number("LifeThreshold",65)/100)buff(b,id,"bullet_resist",i.number("BulletArmorReduction",-10)/100,ticks(i,"DebuffDuration",8),true);}
             }
         }
+        if(!b.isAlive()||(!r.game.hero(b).isBlank()&&!r.game.participant(b)))knockedOut(b);
     }
 }
