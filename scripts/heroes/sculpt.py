@@ -87,5 +87,65 @@ for s in (-1,1):
  box('root',s*3.45,24.25,.2,2.2,3.13,4.8,'9e3f40',rz=-s*26)
  box('root',s*3.17,13.14,1.3,3.25,7.6,3.32,'534a43',rz=-s*10)
  name='arm_'+('l' if s>0 else 'r');box(name,s*6.02,15.44,-.48,3.63,4.71,3.54,'9a4649');box(name,s*6.03,13.08,-.77,3.65,2.57,3.71,'aa494b');fingers(s,name,'a74449')
+# Silhouette pass after the first real depth-buffered lineup review.
+for id,m in models.items():
+ B=m["boxes"]
+ def add(*a,**kw):box(*a,**kw)
+ if id=='abrams':
+  for k in (-1,1):
+   add('root',k*4.50,13.4,-1.30,1.9,10.15,3.10,'294b67',rz=-k*7)
+   add('root',k*3.94,15.19,-2.62,1.96,.68,.48,'315674',rz=k*7)
+   add('head',k*1.35,29.03,-2.55,.46,.49,.21,'25343a');add('head',k*1.52,28.98,-2.60,2.1,.22,.21,'3d4250')
+   add('head',k*2.08,30.23,.09,1.25,1.2,2.95,'263b4c',rz=k*10)
+  add('head',0,29.12,-2.53,.84,.19,.3,'384450');add('head',-.45,31.72,-.74,2.75,.9,2.44,'223c4e',rz=-8)
+  for y in (16.1,18.3):add('root',2.93,y,-2.60,.55,.49,.29,'9d865a')
+ if id=='billy':
+  for k in (-1,1):
+   add('head',k*1.86,29.3,-2.10,1.18,1.38,1.02,'5a4d44',rz=-k*17);add('head',k*1.69,29.18,-2.61,.91,.48,.30,'f3d982')
+   add('head',k*1.98,30.41,-.04,1.94,.76,2.84,'473d34',rz=k*13)
+   add('head',k*2.77,31.5,-.24,.39,1.86,.52,'bdae8f',rz=-k*16)
+   add('root',k*3.1,18.6,-2.97,1.45,.42,.29,'918878',rz=k*12)
+   for j in range(3):add('root',k*(1.6+.2*j),21.25-j*.46,-2.97,.55,.42,.22,'b4a893')
+  add('root',0,19.5,-2.88,1.05,1.27,.45,'bbb8a9')
+  # angle the club outward from the grip like a raised bat, not a second gun.
+  for b in B:
+   if b[0]=='arm_r' and b[3]<-3.1:
+    px,py,pz=-5.53,13.85,-1.3;x,y,z=b[1]-px,b[2]-py,b[3]-pz
+    t=math.radians(42);u=math.radians(22);yy=y*math.cos(t)-z*math.sin(t);zz=y*math.sin(t)+z*math.cos(t)
+    b[1]=round(px+x*math.cos(u)+zz*math.sin(u),3);b[2]=round(py+yy,3);b[3]=round(pz-x*math.sin(u)+zz*math.cos(u),3);b[7]+=42;b[8]+=22
+ if id=='infernus':
+  for k in (-1,1):
+   add('root',k*2.02,16.3,-2.67,1.18,.24,.31,'bf9a69',rz=-k*12)
+   add('arm_'+('l' if k>0 else 'r'),k*5.25,17.78,-.20,3.40,.53,3.62,'bb594a')
+   add('arm_'+('l' if k>0 else 'r'),k*5.25,14.18,-1.82,.38,1.26,.3,'ec925b',rz=-k*22)
+  add('head',2.15,32.10,-1.15,.42,2.1,.68,'d79d61',rz=-23);add('head',2.5,32.92,-.97,.37,1.1,.48,'eaaa63',rz=-35)
+  for k in range(3):add('root',0,19.1-k*1.55,-2.76,.39,.39,.28,'c3a178')
+ if id=='kelvin':
+  for k in (-1,1):
+   for j in range(3):add('root',k*(1.2+j*1.12),22.73+j*.18,-2.72,.92,1.65-j*.14,.96,'d8d0b8',rz=-k*(14+j*3))
+   add('root',k*2.30,17.32,-2.47,2.1,2.01,.60,'596871');add('root',k*2.30,18.11,-2.86,2.15,.62,.34,'8a8b7b')
+   add('head',k*1.20,27.56,-2.78,1.93,.84,.70,'a66c46',rz=-k*11)
+  add('head',-.41,25.30,-2.5,1.68,1.42,.97,'844f39',rz=14);add('arm_r',-6.57,14.7,-9.54,.9,.76,.14,'cae7dd')
+ if id=='vindicta':
+  for k in (-1,1):
+   add('head',k*2.08,29.0,-2.13,1.12,3.6,.96,'c3d1db',rz=k*14)
+   for j in range(3):add('root',k*1.05,20.8-j*1.4,-2.52,.40,.39,.27,'be976a')
+   add('root',k*2.08,8.52,-.30,3.92,4.32,4.95,'3b3345',rz=-k*8)
+   add('root',k*3.21,6.45,.56,1.40,2.21,3.0,'433849',rz=-k*12)
+  add('head',-.26,30.51,-2.22,2.58,1.14,1.50,'c8d5dc',rz=-15);add('head',.43,29.67,-2.59,.48,.65,.14,'708699')
+ if id=='shiv':
+  for k in (-1,1):
+   add('head',k*2.30,28.78,-.90,.84,2.82,1.75,'332c2c',rz=k*9)
+   add('root',k*1.38,22.64,-2.50,2.05,2.55,.51,'e6d9bd',rz=-k*25)
+  add('head',.90,31.22,-3.86,2.28,1.55,1.32,'2b2729',rx=-11,rz=-15);add('head',1.62,30.55,-4.04,.98,1.48,.91,'302b2d',rz=-17)
+  add('arm_r',-6.24,17.46,-2.13,2.47,2.01,.68,'b5a078');add('arm_r',-5.80,13.31,-2.33,1.68,1.69,.55,'918576')
+  add('root',-3.76,20.13,-2.76,2.17,4.39,.76,'78614e',rz=-5);add('root',-3.85,18.12,-2.82,2.06,.58,.84,'c6b59b',rz=-7)
+ if id=='drifter':
+  for k in (-1,1):
+   add('head',k*2.46,27.40,-.31,1.03,3.0,2.55,'342d2e',rz=-k*12)
+   add('root',k*3.74,20.94,-2.66,1.71,1.64,.52,'57493e');add('root',k*3.74,21.64,-2.95,1.83,.56,.27,'78634f')
+   add('head',k*1.13,27.22,-2.97,.53,.73,.19,'e3d6c3')
+   add('leg_'+('l' if k>0 else 'r'),k*2.15,5.18,-1.85,2.10,.65,.23,'aa8b7a',rz=k*14)
+   add('arm_'+('l' if k>0 else 'r'),k*6.28,17.75,-.04,3.66,1.23,3.81,'312d2f',rz=k*5)
 for id,m in models.items():(out/(id+'.json')).write_text(json.dumps(m,separators=(',',':'))+'\n')
 print({id:len(m['boxes']) for id,m in models.items()})
