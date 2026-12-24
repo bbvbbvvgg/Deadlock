@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "deadlockmc",
+  "version": "${version}",
+  "name": "Deadlock in Minecraft",
+  "description": "Unofficial fan-made hero MOBA on the Minecraft engine.",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.deadlockmc.DeadlockMod"],
+    "client": ["dev.deadlockmc.DeadlockClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.10",
+    "fabric-api": "*",
+    "minecraft": "~1.20.1",
+    "java": ">=17"
+  }
+}
