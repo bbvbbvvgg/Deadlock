@@ -14,6 +14,9 @@ class MatchEngineTest {
     @Test void noDoubleSpendNegativeOrOverflow(){
         var g=started(); assertFalse(g.debit(id(1),0)); assertFalse(g.debit(id(1),-10)); assertFalse(g.credit(id(1),-10)); assertTrue(g.debit(id(1),600)); assertFalse(g.debit(id(1),1)); assertTrue(g.credit(id(1),Integer.MAX_VALUE));assertEquals(MatchEngine.MAX_SOULS,g.member(id(1)).souls());assertEquals(30,g.member(id(1)).level());
     }
+    @Test void refundRestoresWalletWithoutGrantingXP(){var g=started();assertTrue(g.debit(id(1),600));assertTrue(g.refund(id(1),300));assertEquals(300,g.member(id(1)).souls());assertEquals(0,g.member(id(1)).earned());}
+    @Test void noHeroHotSwapMidfight(){var g=started();assertFalse(g.pick(id(1),"kelvin"));assertEquals("abrams",g.member(id(1)).hero());}
+    @Test void emptyExhibitionExplicitOnly(){var g=new MatchEngine();assertFalse(g.start());assertTrue(g.startExhibition());assertTrue(g.join(id(2),0,"abrams",true));assertEquals(1,g.round());g.reset();assertTrue(g.startExhibition());assertEquals(2,g.round());}
     @Test void downedOnlyOnceAndRevivesAfterTimer(){
         var g=started(); assertEquals(100,g.death(id(1),id(2))); assertEquals(-1,g.death(id(1),id(2)));assertEquals(1,g.member(id(2)).kills());assertEquals(760,g.member(id(2)).souls()); for(int i=0;i<100;i++)g.advance();assertFalse(g.member(id(1)).down(g.tick()));assertEquals(200,g.death(id(1),null));assertEquals(2,g.member(id(1)).deaths());assertEquals(1,g.member(id(2)).kills());
     }

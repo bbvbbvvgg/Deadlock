@@ -44,11 +44,13 @@ public final class MatchEngine {
     public boolean leave(UUID id) { if(roster.remove(id)==null) return false; dirty=true; return true; }
     public boolean pick(UUID id, String hero) {
         Member m=roster.get(id);
-        if(m==null || !validHero(hero) || phase==Phase.FINISHED) return false;
+        if(m==null || !validHero(hero) || phase!=Phase.LOBBY) return false;
         roster.put(id,new Member(id,m.team,hero,m.souls,m.earned,m.kills,m.deaths,m.reviveAt,m.bot)); dirty=true; return true;
     }
-    public boolean start() {
-        if(phase != Phase.LOBBY || roster.isEmpty()) return false;
+    public boolean start() { return start(false); }
+    public boolean startExhibition() { return start(true); }
+    private boolean start(boolean allowEmpty) {
+        if(phase != Phase.LOBBY || (!allowEmpty && roster.isEmpty())) return false;
         phase=Phase.RUNNING; tick=0; winner=-1; round++; dirty=true; return true;
     }
     public void advance() {
@@ -69,6 +71,11 @@ public final class MatchEngine {
         roster.put(id,new Member(id,m.team,m.hero,boundedPlus(m.souls,amount),boundedPlus(m.earned,amount),m.kills,m.deaths,m.reviveAt,m.bot)); dirty=true; return true;
     }
     private static int boundedPlus(int a, int b) { return (int)Math.min((long)MAX_SOULS,(long)a+b); }
+    public boolean refund(UUID id,int amount) {
+        Member m=roster.get(id);
+        if(m==null || amount<=0 || !playing()) return false;
+        roster.put(id,new Member(id,m.team,m.hero,boundedPlus(m.souls,amount),m.earned,m.kills,m.deaths,m.reviveAt,m.bot)); dirty=true; return true;
+    }
     public boolean debit(UUID id,int amount) {
         Member m=roster.get(id);
         if(m==null || amount<=0 || amount>m.souls || !playing()) return false;

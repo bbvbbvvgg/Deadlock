@@ -13,6 +13,8 @@ public interface MatchAccess {
     int souls(LivingEntity entity);
     boolean spendSouls(LivingEntity entity, int amount);
     void addSouls(LivingEntity entity, int amount);
+    default long roundId() { return 0L; }
+    default void refundSouls(LivingEntity entity,int amount) { addSouls(entity,amount); }
     int level(LivingEntity entity);
     default int abilityPoints(LivingEntity entity) { return 0; }
     default boolean spendAbilityPoints(LivingEntity entity, int count) { return false; }
