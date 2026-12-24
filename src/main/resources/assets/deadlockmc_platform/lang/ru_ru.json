@@ -1,0 +1,14 @@
+{
+  "key.deadlockmc.platform.lobby": "Выбор героя",
+  "category.deadlockmc.platform": "Deadlock: матч",
+  "ui.deadlockmc.platform.draft": "Выбор героя",
+  "ui.deadlockmc.platform.side": "Сторона: %s",
+  "ui.deadlockmc.platform.auto": "Авто",
+  "ui.deadlockmc.platform.amber": "Янтарная рука",
+  "ui.deadlockmc.platform.sapphire": "Сапфировое пламя",
+  "ui.deadlockmc.platform.district": "ПРОКЛЯТОЕ ЯБЛОКО   /   МАТЧ",
+  "ui.deadlockmc.platform.dossier": "ДОСЬЕ ГЕРОЯ",
+  "ui.deadlockmc.platform.missing": "арена не установлена",
+  "ui.deadlockmc.platform.play": "Начать матч",
+  "ui.deadlockmc.platform.join": "Войти в матч"
+}

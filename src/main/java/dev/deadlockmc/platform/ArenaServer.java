@@ -169,7 +169,7 @@ public final class ArenaServer implements MatchAccess {
         }catch(RuntimeException problem){LOG.error("Arena start failed; rolling back round",problem);stop();return false;}
     }
     @Override public void win(int t){
-        if(state==null||!state.game.win(t))return;state.markDirty();finishTicks=0;announce((t==0?"amber hand":"sapphire flame")+" wins!");for(var p:server.getPlayerManager().getPlayerList())if(member(p)!=null)sync(p);
+        if(state==null||!state.game.win(t))return;state.markDirty();finishTicks=0;announce((t==0?"amber hand":"sapphire flame")+" wins!");for(var p:server.getPlayerManager().getPlayerList())if(member(p)!=null){p.changeGameMode(GameMode.SPECTATOR);sync(p);}
     }
     public void stop(){
         if(state==null)return;
@@ -211,6 +211,13 @@ public final class ArenaServer implements MatchAccess {
         var m=member(p);PacketByteBuf b=PacketByteBufs.create();
         b.writeBoolean(active());b.writeBoolean(participant(p));b.writeInt(m==null?-1:m.team());b.writeString(m==null?"":m.hero(),48);
         b.writeVarInt(souls(p));b.writeVarInt(level(p));b.writeVarInt(abilityPoints(p));b.writeVarLong(tick());ServerPlayNetworking.send(p,ModsWire.SNAPSHOT,b);
+    }
+    boolean enrolled(LivingEntity e){return member(e)!=null;}
+    boolean openLobby(ServerPlayerEntity p) {
+        if(!ServerPlayNetworking.canSend(p,ModsWire.LOBBY))return false;
+        PacketByteBuf b=PacketByteBufs.create();List<String> ids=heroes().stream().filter(MatchEngine::validHero).limit(128).toList();
+        b.writeVarInt(ids.size());for(String h:ids)b.writeString(h,48);b.writeBoolean(world()!=null);b.writeBoolean(active());b.writeInt(nextTeam());
+        ServerPlayNetworking.send(p,ModsWire.LOBBY,b);return true;
     }
     public String status(){return state==null?"server not ready":"phase="+phase()+" round="+roundId()+" time="+tick()/20+"s amber="+state.game.size(0)+" sapphire="+state.game.size(1)+" winner="+state.game.winner();}
 }

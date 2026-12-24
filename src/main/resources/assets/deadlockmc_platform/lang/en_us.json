@@ -1,0 +1,14 @@
+{
+  "key.deadlockmc.platform.lobby": "Hero draft",
+  "category.deadlockmc.platform": "Deadlock: match",
+  "ui.deadlockmc.platform.draft": "Hero draft",
+  "ui.deadlockmc.platform.side": "Side: %s",
+  "ui.deadlockmc.platform.auto": "Auto",
+  "ui.deadlockmc.platform.amber": "Amber Hand",
+  "ui.deadlockmc.platform.sapphire": "Sapphire Flame",
+  "ui.deadlockmc.platform.district": "THE CURSED APPLE   /   MATCH DESK",
+  "ui.deadlockmc.platform.dossier": "FIELD DOSSIER",
+  "ui.deadlockmc.platform.missing": "arena not installed",
+  "ui.deadlockmc.platform.play": "Start match",
+  "ui.deadlockmc.platform.join": "Join match"
+}

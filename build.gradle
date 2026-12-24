@@ -31,3 +31,8 @@ processResources {
     inputs.property 'version', project.version
     filesMatching('fabric.mod.json') { expand(version: project.version) }
 }
+
+// Additional test-mod source set only; release JAR never contains test entrypoints or fixture dimension.
+if (providers.gradleProperty('platformGameTest').isPresent()) {
+    apply from: 'qa/platform-gametest.gradle'
+}
