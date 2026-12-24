@@ -11,7 +11,7 @@
   "ui.deadlockmc.platform.missing": "arena not installed",
   "ui.deadlockmc.platform.play": "Start match",
   "ui.deadlockmc.platform.join": "Join match",
-  "ui.deadlockmc.platform.respawn_in": "respawning at base in %ss",
+  "ui.deadlockmc.platform.respawn_in": "respawning in %ss",
   "ui.deadlockmc.platform.respawned": "back in the fight",
   "ui.deadlockmc.platform.king": "HIDDEN KING",
   "ui.deadlockmc.platform.king_short": "KING",

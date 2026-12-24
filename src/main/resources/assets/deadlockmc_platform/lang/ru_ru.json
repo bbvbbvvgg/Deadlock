@@ -11,7 +11,7 @@
   "ui.deadlockmc.platform.missing": "арена не установлена",
   "ui.deadlockmc.platform.play": "Начать матч",
   "ui.deadlockmc.platform.join": "Войти в матч",
-  "ui.deadlockmc.platform.respawn_in": "возврат на базу через %s сек.",
+  "ui.deadlockmc.platform.respawn_in": "возрождение через %s с",
   "ui.deadlockmc.platform.respawned": "снова в строю",
   "ui.deadlockmc.platform.king": "ТАЙНЫЙ КОРОЛЬ",
   "ui.deadlockmc.platform.king_short": "КОРОЛЬ",

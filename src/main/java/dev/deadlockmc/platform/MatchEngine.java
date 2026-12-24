@@ -87,10 +87,10 @@ public final class MatchEngine {
         Member m=roster.get(victim);
         if(m==null || !playing() || m.down(tick)) return -1;
         long duration=Math.min(600L,100L+20L*(m.level()-1));
-        long revive=tick+(rejuvenated?duration/2:duration);
-        roster.put(victim,new Member(victim,m.team,m.hero,m.souls,m.earned,m.kills,m.deaths+1,revive,m.bot));
+        long revive=tick+(rejuvenated?60:duration);
+        roster.put(victim,new Member(victim,m.team,m.hero,m.souls,m.earned,m.kills,m.deaths+(rejuvenated?0:1),revive,m.bot));
         Member k=roster.get(killer);
-        if(k!=null && k.team!=m.team) {
+        if(!rejuvenated && k!=null && k.team!=m.team) {
             roster.put(k.id,new Member(k.id,k.team,k.hero,k.souls,k.earned,k.kills+1,k.deaths,k.reviveAt,k.bot));
             credit(k.id,150 + 10*m.level());
         }
