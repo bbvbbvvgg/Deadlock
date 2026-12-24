@@ -8,7 +8,7 @@ Press **F6** or use `/deadlock` to open the server-backed hero draft. Choose a h
 
 - `/deadlock heroes` lists actual playable kits, with clickable names. A catalog entry is not a playable kit unless its module exposes it.
 - `/deadlock play abrams` starts a solo match or joins a running one. You do not need to be an operator for this command. A new human can replace an AI teammate on a full side. Current human team counts determine auto assignment.
-- To pick sides before a duel: `/deadlock join amber abrams` and `/deadlock join sapphire kelvin`, then host `/deadlock start` or either participant `/deadlock play <chosen hero>`.
+- The patrons are the Hidden King (amber) and the Archmother (sapphire), matching the [official Old Gods, New Blood update](https://www.playdeadlock.com/oldgods). To pick sides before a duel: `/deadlock join amber abrams` and `/deadlock join sapphire kelvin`, then host `/deadlock start` or either participant `/deadlock play <chosen hero>`.
 - `/deadlock hero <id>` changes roles in the lobby only; `/deadlock status` prints phase, time, team sizes and winner. `/deadlock leave` restores the enrollment stash and original location; last human leaving closes a human match.
 - Operator `/deadlock exhibition` starts a bot-only match; `/deadlock stop` safely ends any match. No default overworld fallback for a missing arena.
 

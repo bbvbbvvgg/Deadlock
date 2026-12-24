@@ -22,7 +22,19 @@ public final class DraftScreen extends Screen {
         var play=btn(x+8,bottom-21,w-54,20,tr(active?"join":"play"),this::play);play.active=arena&&!heroes.isEmpty();
         btn(x+w-42,bottom-21,34,20,Text.literal("×"),this::close);
     }
-    private ButtonWidget btn(int x,int y,int w,int h,Text t,Runnable action){return addDrawableChild(ButtonWidget.builder(t,b->action.run()).dimensions(x,y,w,h).build());}
+    private ButtonWidget btn(int x,int y,int w,int h,Text t,Runnable action){return addDrawableChild(new DraftButton(x,y,w,h,t,action));}
+    private final class DraftButton extends ButtonWidget {
+        private DraftButton(int bx,int by,int bw,int bh,Text name,Runnable action) {
+            super(bx,by,bw,bh,name,b->action.run(),DEFAULT_NARRATION_SUPPLIER);
+        }
+        @Override protected void renderButton(DrawContext g,int mouseX,int mouseY,float delta) {
+            int l=getX(),t=getY(),r=l+getWidth(),b=t+getHeight();boolean highlight=active&&(isHovered()||isFocused());
+            int stroke=!active?0xff434b42:highlight?0xfff3d9a2:0xff9f956e;
+            g.fill(l,t,r,b,highlight?0xff3d4639:0xff25322b);g.drawBorder(l,t,getWidth(),getHeight(),stroke);
+            if(highlight){g.fill(l+1,t+3,l+3,b-3,stroke);g.fill(r-3,t+3,r-1,b-3,stroke);}
+            g.drawCenteredTextWithShadow(textRenderer,getMessage(),(l+r)/2,(t+b-8)/2,active?0xfff1e7cd:0xff889188);
+        }
+    }
     private Text sideLabel(){return tr(side<0?"auto":side==0?"amber":"sapphire");}
     private void select(int d){if(heroes.size()>1)hero=Math.floorMod(hero+d,heroes.size());}
     private void play(){if(client==null||client.getNetworkHandler()==null||!arena||heroes.isEmpty())return;
