@@ -42,6 +42,15 @@ public final class ClientCombatModule {
             var next=new Display(b.readString(64),b.readVarInt(),b.readVarInt(),b.readVarInt(),b.readVarInt(),b.readBoolean(),b.readBoolean());
             mc.execute(()->display=next);
         });
+        ClientPlayNetworking.registerGlobalReceiver(CombatWire.TRAIL,(mc,h,b,response)->{
+            double x=b.readDouble(),y=b.readDouble(),z=b.readDouble();float dx=b.readFloat(),dy=b.readFloat(),dz=b.readFloat();int style=b.readUnsignedByte();
+            mc.execute(()->{
+                if(mc.world==null||mc.player==null||!Double.isFinite(x+y+z+dx+dy+dz))return;
+                double len=Math.sqrt(dx*dx+dy*dy+dz*dz);int n=Math.max(2,Math.min(14,(int)(len*.64)));
+                var type=switch(style){case 1->net.minecraft.particle.ParticleTypes.ELECTRIC_SPARK;case 2->net.minecraft.particle.ParticleTypes.WAX_OFF;case 3->net.minecraft.particle.ParticleTypes.END_ROD;default->net.minecraft.particle.ParticleTypes.CRIT;};
+                for(int j=1;j<=n;j++){double f=(double)j/n;mc.world.addParticle(type,x+dx*f,y+dy*f,z+dz*f,0,0,0);}
+            });
+        });
         ClientPlayNetworking.registerGlobalReceiver(CombatWire.IMPACT,(mc,h,b,response)->{
             int code=b.readUnsignedByte();mc.execute(()->{
                 if(!active(mc))return;

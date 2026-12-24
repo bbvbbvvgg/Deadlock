@@ -6,14 +6,15 @@ import java.util.function.Consumer;
 public final class CombatClock {
     private Gun primary, firing;
     private int ammo, capacity, burstLeft;
-    private double nextRound, nextCycle, reloadAt = -1;
+    private double nextRound, nextCycle, reloadAt = -1, spin;
+    private long spinTick=-1;
     private long heldThrough=-1, lastAim=-1, stunnedUntil=-1, parryUntil=-1, parryReady=-1, meleeReady=-1;
     private long chargeSince=-1, chargeDeadline=-1;
     private boolean triggerAlt;
     public CombatClock(Gun gun,int capacity){equip(gun,capacity);}
     public void equip(Gun gun,int cap) {
         this.primary=gun; this.capacity=Gun.clamp(cap,1,512); this.ammo=capacity; firing=gun;
-        burstLeft=0; nextRound=nextCycle=0; heldThrough=-1; reloadAt=-1; chargeSince=-1; parryUntil=-1;
+        burstLeft=0; spin=0;spinTick=-1;nextRound=nextCycle=0; heldThrough=-1; reloadAt=-1; chargeSince=-1; parryUntil=-1;
     }
     public void capacity(int n) {capacity=Gun.clamp(n,1,512);ammo=Math.min(ammo,capacity);}
     public void restore(double fraction){if(Double.isFinite(fraction)&&fraction>0){ammo=Math.min(capacity,ammo+(int)Math.ceil(capacity*Math.min(1,fraction)));if(ammo==capacity)reloadAt=-1;}}
@@ -55,8 +56,13 @@ public final class CombatClock {
             if(primary.shellLoad()){ammo=Math.min(capacity,ammo+1);reloadAt=ammo>=capacity?-1:now+Math.max(1,20*primary.reloadSec()/reloadSpeed(reloadMod));}
             else {ammo=capacity;reloadAt=-1;}
         }
-        if(blocked(now)){burstLeft=0;return 0;}
         boolean held=heldThrough>=now;
+        if(primary.spinRps()>0 && spinTick!=now){
+            long elapsed=spinTick<0?1:Math.max(1,Math.min(1000,now-spinTick));spinTick=now;
+            double direction=held&&!blocked(now)&&reloadAt<0?primary.spinAccel():-primary.spinDecay();
+            spin=Math.max(0,Math.min(1,spin+direction*elapsed/20));
+        }
+        if(blocked(now)){burstLeft=0;return 0;}
         if(!held&&burstLeft==0)return 0;
         if(held&&triggerAlt&&alt==null)return 0;
         if(reloadAt>=0&&!free) {
@@ -74,7 +80,9 @@ public final class CombatClock {
                 if(!free&&ammo<firing.cost()){reload(now,reloadMod);break;}
                 burstLeft=firing.burst();
                 double start=Math.max(now-1.0,nextCycle);
-                nextRound=start;nextCycle=start+20.0*firing.burst()/(firing.roundsPerSecond()*rate);
+                double rps=firing.roundsPerSecond();
+                if(firing.spinRps()>rps)rps+=(firing.spinRps()-rps)*spin;
+                nextRound=start;nextCycle=start+20.0*firing.burst()/(rps*rate);
             }
             if(!free&&ammo<firing.cost()){burstLeft=0;reload(now,reloadMod);break;}
             if(!free)ammo-=firing.cost();burstLeft--;count++;emit.accept(firing);

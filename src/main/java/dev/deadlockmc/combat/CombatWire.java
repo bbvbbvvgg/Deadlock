@@ -4,6 +4,7 @@ import net.minecraft.util.Identifier;
 final class CombatWire {
     static final Identifier INTENT=new Identifier("deadlockmc","combat/intent");
     static final Identifier STATE=new Identifier("deadlockmc","combat/state");
+    static final Identifier TRAIL=new Identifier("deadlockmc","combat/trail");
     static final Identifier IMPACT=new Identifier("deadlockmc","combat/impact");
     static final int RELEASE=0, PRIMARY=1, ALT=2, RELOAD=3, PRESS_MELEE=4, RELEASE_MELEE=5, PARRY=6, CANCEL=7;
     private CombatWire(){}
