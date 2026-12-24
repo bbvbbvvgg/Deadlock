@@ -8,7 +8,7 @@ Press **F6** or use `/deadlock` to open the server-backed hero draft. Choose a h
 
 - `/deadlock heroes` lists actual playable kits, with clickable names. A catalog entry is not a playable kit unless its module exposes it.
 - `/deadlock play abrams` starts a solo match or joins a running one. You do not need to be an operator for this command. A new human can replace an AI teammate on a full side. Current human team counts determine auto assignment.
-- To pick sides before a duel: `/deadlock join amber abrams` and `/deadlock join sapphire kelvin`, then host `/deadlock start` or either participant `/deadlock play <chosen hero>`.
+- The patrons are the Hidden King (amber) and the Archmother (sapphire), matching the [official Old Gods, New Blood update](https://www.playdeadlock.com/oldgods). To pick sides before a duel: `/deadlock join amber abrams` and `/deadlock join sapphire kelvin`, then host `/deadlock start` or either participant `/deadlock play <chosen hero>`.
 - `/deadlock hero <id>` changes roles in the lobby only; `/deadlock status` prints phase, time, team sizes and winner. `/deadlock leave` restores the enrollment stash and original location; last human leaving closes a human match.
 - Operator `/deadlock exhibition` starts a bot-only match; `/deadlock stop` safely ends any match. No default overworld fallback for a missing arena.
 
@@ -18,7 +18,7 @@ Press **F6** or use `/deadlock` to open the server-backed hero draft. Choose a h
 
 Hero actors and ordinary NPCs have separate registries. Only live enrolled heroes in the match dimension qualify as participants. Bots use stable UUIDs per round/team/slot so re-registering a respawned hero preserves their balance. World module owns non-hero objectives and win condition. On first start and true server resume, WorldHooks.onMatchStart is called once per server binding. Clean stop calls onMatchStop before dropping the roster.
 
-Initial balance, rewards, AP thresholds, respawn time and other gameplay constants in the first playable build are adaptation tuning, not purported exact contemporary Valve numbers. Each participant starts with 600; a kill grants 150 + 10 × victim level, passive income 4 per 5 seconds, an ability point per level. Shop refunds do not count as lifetime earnings. Progression caps and team caps are enforced in the domain, not only in the HUD.
+The 36 boon thresholds are the numeric `level_info` values independently checked across all **44 selectable release heroes** in the [public structured hero snapshot](https://assets.deadlock-api.com/v2/heroes) on 2026-12-24. The 600 starting wallet is not earned XP. Four thresholds (0 / 500 / 1400 / 3200 extra souls) award skill unlocks rather than upgrade points; the 32 other boons award one AP each, from 200 to 48,600 earned. The hero module, not this progression aggregate, decides actual ability availability. Shop refunds do not count as earnings. Kill bounty (150 + 10 × victim level), passive income (4 per 5 s) and spawn delays are first-build adaptation tuning, not exact original game figures.
 
 ## Build
 

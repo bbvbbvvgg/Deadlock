@@ -1,4 +1,6 @@
-package dev.deadlockmc.movement.client;
+package dev.deadlockmc.movement.client.mixin;
+
+import dev.deadlockmc.movement.client.MovementClient;
 
 import dev.deadlockmc.movement.physics.TraversalPose;
 import net.minecraft.client.render.entity.model.PlayerEntityModel;

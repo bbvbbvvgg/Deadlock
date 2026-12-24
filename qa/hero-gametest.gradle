@@ -1,0 +1,17 @@
+// Dev-only test source; apply explicitly from the shared integration project's build.
+sourceSets {
+    heroTest {
+        java.srcDirs=['qa/hero-gametest/java']
+        resources.srcDirs=['qa/hero-gametest/resources']
+        compileClasspath += main.output + main.compileClasspath
+        runtimeClasspath += output + compileClasspath + main.runtimeClasspath
+    }
+}
+loom {
+    mods { deadlockmc { sourceSet sourceSets.main }; deadlockmc_hero_test { sourceSet sourceSets.heroTest } }
+    runs { heroGameTest {
+        server(); name 'Heroes GameTest'; source sourceSets.heroTest
+        runDir 'build/hero-gametest'; vmArg '-Dfabric-api.gametest'
+        vmArg "-Dfabric-api.gametest.report-file=${layout.buildDirectory.file('hero-gametest/report.xml').get().asFile}"
+    }}
+}

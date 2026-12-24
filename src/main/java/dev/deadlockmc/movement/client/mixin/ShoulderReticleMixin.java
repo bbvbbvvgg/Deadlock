@@ -1,4 +1,6 @@
-package dev.deadlockmc.movement.client;
+package dev.deadlockmc.movement.client.mixin;
+
+import dev.deadlockmc.movement.client.MovementClient;
 
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.hud.InGameHud;

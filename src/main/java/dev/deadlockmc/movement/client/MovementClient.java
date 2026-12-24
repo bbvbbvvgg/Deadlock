@@ -30,7 +30,7 @@ public final class MovementClient {
     private static boolean enabled;
     private static final Map<Integer,PoseSample> poses=new HashMap<>();
     private record PoseSample(TraversalPose pose,long t) {}
-    static TraversalPose pose(int entity){
+    public static TraversalPose pose(int entity){
         var world=MinecraftClient.getInstance().world;var p=poses.get(entity);
         return p==null||world==null||world.getTime()-p.t()>22?TraversalPose.STAND:p.pose();
     }

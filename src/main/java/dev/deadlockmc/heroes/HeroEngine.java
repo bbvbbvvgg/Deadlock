@@ -16,6 +16,7 @@ import java.util.function.IntConsumer;
 /** Server-thread-only runtime. No client-supplied target, damage, world coordinate or cooldown. */
 final class HeroEngine implements AbilityService, DamageHooks {
  final MatchAccess game;
+ private final DamageService fixtureDamage;
  static final UUID HP_MOD=UUID.fromString("1242f46b-6fa3-4f37-8b05-d62f9ff0c6a9");
  record Pair(UUID source,UUID target){}
  record Burn(double progress,long until){}
@@ -27,7 +28,8 @@ final class HeroEngine implements AbilityService, DamageHooks {
  final Map<Pair,Burn> burn=new HashMap<>();final Map<Pair,Long> napalm=new HashMap<>(),wrecked=new HashMap<>();final Map<Pair,Long> bleedExpiry=new HashMap<>();final Map<Pair,Integer> bleedStacks=new HashMap<>();
  final ArrayList<Task> tasks=new ArrayList<>(); final ArrayList<Dome> domes=new ArrayList<>();final Map<BlockPos,Lease> leases=new HashMap<>();
  long round=Long.MIN_VALUE, now;boolean live,repaying;
- HeroEngine(MatchAccess game){this.game=game;}
+ HeroEngine(MatchAccess game){this(game,null);}
+ HeroEngine(MatchAccess game,DamageService isolatedTestDamage){this.game=game;this.fixtureDamage=isolatedTestDamage;}
  State st(LivingEntity e){String id=game.hero(e);var old=states.get(e.getUuid());if(old!=null&&old.id.equals(id))return old;var x=new State(id);states.put(e.getUuid(),x);return x;}
  boolean legal(LivingEntity e){return e!=null&&game.active()&&game.participant(e)&&e.isAlive()&&e.getWorld()==game.world()&&HeroRoster.playable(game.hero(e));}
  boolean enemy(LivingEntity a,LivingEntity b){return b!=null&&b.isAlive()&&b.getWorld()==a.getWorld()&&game.enemies(a,b);}
@@ -96,7 +98,7 @@ final class HeroEngine implements AbilityService, DamageHooks {
  void restore(Lease l){if(l.w.getBlockState(l.pos).equals(l.ours))l.w.setBlockState(l.pos,l.old,2);}
  void schedule(LivingEntity e,int delay,int length,int interval,IntConsumer f){if(tasks.size()<2400)tasks.add(new Task(e,now+Math.max(1,delay),now+Math.max(1,delay)+Math.max(0,length),Math.max(1,interval),f));}
  void dot(LivingEntity a,LivingEntity b,int len,int rate,double raw,ParticleEffect fx){schedule(a,rate,len-rate,rate,i->{if(enemy(a,b)){damage(a,b,raw);puff(a,b.getPos().add(0,1,0),fx,3);}});}
- boolean damage(LivingEntity a,LivingEntity b,double dl){if(!enemy(a,b)||dl<=0)return false;return Services.find(DamageService.class).map(ds->ds.damage(a,b,(float)(dl/40),DamageService.Kind.SPIRIT)).orElse(false);}
+ boolean damage(LivingEntity a,LivingEntity b,double dl){if(!enemy(a,b)||dl<=0)return false;if(fixtureDamage!=null)return fixtureDamage.damage(a,b,(float)(dl/40),DamageService.Kind.SPIRIT);return Services.find(DamageService.class).map(ds->ds.damage(a,b,(float)(dl/40),DamageService.Kind.SPIRIT)).orElse(false);}
  void buff(LivingEntity e,StatusEffect t,int duration,int strength){if(duration>0)e.addStatusEffect(new StatusEffectInstance(t,duration,Math.max(0,strength),false,true));}
  void slow(LivingEntity e,int dur){buff(e,StatusEffects.SLOWNESS,dur,1);}
  void stun(LivingEntity e,int dur){buff(e,StatusEffects.SLOWNESS,dur,12);buff(e,StatusEffects.WEAKNESS,dur,5);}

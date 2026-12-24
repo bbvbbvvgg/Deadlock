@@ -36,9 +36,10 @@ processResources {
 if (providers.gradleProperty('platformGameTest').isPresent()) {
     apply from: 'qa/platform-gametest.gradle'
 }
-if (providers.gradleProperty('worldGameTest').isPresent()) {
-    if (!file('qa/world-gametest.gradle').isFile()) {
-        throw new GradleException('World GameTest harness is available in the integrated arena branch.')
+['world', 'movement', 'combat', 'heroes', 'items'].each { feature ->
+    if (providers.gradleProperty("${feature}GameTest").isPresent()) {
+        def suite = file("qa/${feature}-gametest.gradle")
+        if (!suite.isFile()) throw new GradleException("The ${feature} GameTest harness is not installed in this checkout.")
+        apply from: suite
     }
-    apply from: 'qa/world-gametest.gradle'
 }

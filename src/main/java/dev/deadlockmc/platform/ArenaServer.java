@@ -78,7 +78,7 @@ public final class ArenaServer implements MatchAccess {
     @Override public void refundSouls(LivingEntity e,int n){if(participant(e))state.game.refund(e.getUuid(),n);}
     @Override public void addSouls(LivingEntity e,int n){if(participant(e))state.game.credit(e.getUuid(),n);}
     @Override public int level(LivingEntity e){var m=member(e);return m==null?1:m.level();}
-    @Override public int abilityPoints(LivingEntity e){var m=member(e);return m==null?0:Math.max(0,m.level()-state.spentPoints.getOrDefault(m.id(),0));}
+    @Override public int abilityPoints(LivingEntity e){var m=member(e);return m==null?0:Math.max(0,MatchProgression.totalAbilityPoints(m.earned())-state.spentPoints.getOrDefault(m.id(),0));}
     @Override public boolean spendAbilityPoints(LivingEntity e,int n){
         if(!participant(e)||n<=0||n>abilityPoints(e))return false;
         state.spentPoints.merge(e.getUuid(),n,Integer::sum);state.markDirty();return true;
@@ -167,11 +167,11 @@ public final class ArenaServer implements MatchAccess {
         try {
             Services.find(WorldHooks.class).ifPresent(w->w.onMatchStart(arena));
             for(var p:server.getPlayerManager().getPlayerList())if(member(p)!=null)enter(p);
-            announce("match started: amber hand vs sapphire flame");state.markDirty();return true;
+            announce("match started: the hidden king vs the archmother");state.markDirty();return true;
         }catch(RuntimeException problem){LOG.error("Arena start failed; rolling back round",problem);stop();return false;}
     }
     @Override public void win(int t){
-        if(state==null||!state.game.win(t))return;state.markDirty();finishTicks=0;announce((t==0?"amber hand":"sapphire flame")+" wins!");for(var p:server.getPlayerManager().getPlayerList())if(member(p)!=null){p.changeGameMode(GameMode.SPECTATOR);sync(p);}
+        if(state==null||!state.game.win(t))return;state.markDirty();finishTicks=0;announce((t==0?"the hidden king":"the archmother")+" wins!");for(var p:server.getPlayerManager().getPlayerList())if(member(p)!=null){p.changeGameMode(GameMode.SPECTATOR);sync(p);}
     }
     public void stop(){
         if(state==null)return;

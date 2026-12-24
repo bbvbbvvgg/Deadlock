@@ -9,7 +9,7 @@ public final class MatchEngine {
     public static final int MAX_SOULS = 2_000_000;
     public static final int SCHEMA = 1;
     public record Member(UUID id, int team, String hero, int souls, int earned, int kills, int deaths, long reviveAt, boolean bot) {
-        public int level() { return Math.min(30, 1 + earned / 800); }
+        public int level() { return MatchProgression.level(earned); }
         public boolean down(long tick) { return reviveAt > tick; }
     }
     public record Snapshot(int schema, Phase phase, long tick, int winner, long round, List<Member> roster) {
