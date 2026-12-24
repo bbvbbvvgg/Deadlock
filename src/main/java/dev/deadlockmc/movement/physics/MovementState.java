@@ -13,9 +13,10 @@ public final class MovementState {
         ATTACH,DETACH,BOOST,END_RAIL,INTERRUPTED,NO_STAMINA,MANTLE,ROPE }
     public record Surface(V3 feet,V3 velocity,float yaw,boolean grounded,V3 wallNormal,double downhill,
         boolean obstructed,boolean damaged,double observedSpeed,int team) {}
-    public record Tuning(int capacity,int regenTicks,double dashScale,double speedScale,double slideScale) {
-        public Tuning(int capacity,int regenTicks,double dashScale,double speedScale){this(capacity,regenTicks,dashScale,speedScale,1);}
+    public record Tuning(int capacity,int regenTicks,double dashScale,double speedScale,double slideScale,HeroMotion profile) {
+        public Tuning(int capacity,int regenTicks,double dashScale,double speedScale){this(capacity,regenTicks,dashScale,speedScale,1,HeroMotion.FALLBACK);}
         public Tuning {
+            if(profile==null)profile=HeroMotion.FALLBACK;
             capacity=Math.max(1,Math.min(12,capacity)); regenTicks=Math.max(20,Math.min(600,regenTicks));
             dashScale=clamp(dashScale,.4,2);speedScale=clamp(speedScale,.5,1.8);slideScale=clamp(slideScale,.5,2.4);
         }
@@ -25,24 +26,29 @@ public final class MovementState {
     public record Display(Mode mode,int charge100,int capacity,int boostCooldown,Action action,boolean jumpWindow) {}
     private Mode mode=Mode.NORMAL;
     private double stamina=3; private int capacity=3;
-    private int tick, keys, lastGround=-100, lastDash=-1000, dashLeft, lastSlide=-1000, wallCount, lastWall=-1000;
-    private boolean airDashed,airJumped; private int resumeRegen,zipLock,boostReady,boostUntil,lastDamage=-1000;
+    private int tick, keys, lastGround=-100, lastDash=-1000, dashLength=8,steeringLeft,lastSpend=-1000, lastSlide=-1000, wallCount, lastWall=-1000;
+    private boolean airDashed,airJumped,currentAirDash; private double refundable; private int resumeRegen,zipLock,boostReady,boostUntil,lastDamage=-1000;
     private V3 direction=V3.ZERO,prevWall=V3.ZERO; private double slideSpeed,railSpeed,railDistance; private int railSign;
     private ZipRail rail;
     public MovementState() {}
     public MovementState(Tuning tuning){stamina=capacity=tuning.capacity;}
-    public boolean canDash(boolean grounded){return mode!=Mode.RAIL&&stamina>=1&&tick-lastDash>=9&&(!airDashed||grounded);}
+    public boolean canDash(boolean grounded){return mode!=Mode.RAIL&&mode!=Mode.DASH&&stamina>=1&&tick-lastDash>=9&&(!airDashed||grounded);}
     public Mode mode(){return mode;} public boolean sliding(){return mode==Mode.SLIDE;}
-    public Display display(Action a){return new Display(mode,(int)Math.round(stamina*100),capacity,Math.max(0,boostReady-tick),a,mode==Mode.DASH&&tick-lastDash>=3&&tick-lastDash<=8&&!airJumped&&stamina>=1);}
+    public Display display(Action a){return new Display(mode,(int)Math.round(stamina*100),capacity,Math.max(0,boostReady-tick),a,jumpWindow()&&stamina>=1);}
+    private boolean jumpWindow(){return mode==Mode.DASH&&!airJumped&&tick-lastDash>=Math.max(3,(int)Math.floor(dashLength*.36))&&tick-lastDash<dashLength;}
+    public double stamina(){return stamina;}
+    public void restore(double pips){if(Double.isFinite(pips)&&pips>0)stamina=Math.min(capacity,stamina+pips);}
+    /** A quick mantle/cable after spending stamina refunds only that most recent cost, once. */
+    public void onLedgeOrRail(){if(tick-lastSpend<=3&&refundable>0){restore(refundable);refundable=0;}}
     public String railId(){return rail==null?"":rail.id();}
     public void abortRail(){rail=null;if(mode==Mode.RAIL)mode=Mode.NORMAL;zipLock=tick+16;}
     public void interrupt(boolean all){if(mode==Mode.RAIL&&all)abortRail();if(mode==Mode.DASH||all)mode=Mode.NORMAL;}
     private static double clamp(double d,double min,double max){return Double.isFinite(d)?Math.max(min,Math.min(max,d)):min;}
-    private boolean use(double n){if(stamina+1e-8<n)return false;stamina-=n;resumeRegen=tick+9;return true;}
+    private boolean use(double n){if(stamina+1e-8<n)return false;stamina-=n;resumeRegen=tick+9;refundable=n;lastSpend=tick;return true;}
     private Result done(V3 v,Action a){return new Result(v,null,a);}
     public Result step(MoveInput input,Surface s,Tuning t,Collection<ZipRail> rails) {
         tick++; int edges=input.keys()&~keys; keys=input.keys();
-        if(t.capacity!=capacity){stamina=Math.min(t.capacity,stamina+Math.max(0,t.capacity-capacity));capacity=t.capacity;}
+        if(t.capacity!=capacity){stamina=clamp(stamina*t.capacity/capacity,0,t.capacity);capacity=t.capacity;}
         if(tick>resumeRegen)stamina=Math.min(capacity,stamina+1.0/t.regenTicks);
         if(s.grounded){airDashed=false;airJumped=false;wallCount=0;prevWall=V3.ZERO;lastGround=tick;}
         if(s.damaged){lastDamage=tick;zipLock=Math.max(zipLock,tick+35);}
@@ -77,19 +83,20 @@ public final class MovementState {
                 int sign=best.tangent(projection.distance()).dot(facing)>=0?1:-1;
                 // At a terminus, travel into the cable rather than immediately detaching.
                 if(projection.distance()<.6)sign=1;if(projection.distance()>best.length()-.6)sign=-1;
-                rail=best;railDistance=projection.distance();railSign=sign;railSpeed=.34;mode=Mode.RAIL;
+                onLedgeOrRail();rail=best;railDistance=projection.distance();railSign=sign;railSpeed=.34;mode=Mode.RAIL;
                 return new Result(V3.ZERO,projection.nearest().add(new V3(0,-ZipRail.HANG,0)),Action.ATTACH);
             }
         }
-        if(jump&&mode==Mode.DASH&&tick-lastDash>=3&&tick-lastDash<=8&&!airJumped){
-            if(use(1)){mode=Mode.NORMAL;airJumped=true;return done(direction.mul(.94*t.dashScale).withY(.56),Action.DASH_JUMP);}
+        if(jump&&jumpWindow()){
+            if(use(1)){mode=Mode.NORMAL;airJumped=true;steeringLeft=5;return done(direction.mul(.94*t.dashScale).withY(.56),Action.DASH_JUMP);}
             return done(null,Action.NO_STAMINA);
         }
-        if(dash&&tick-lastDash>=9&&(!airDashed||s.grounded)){
+        if(dash&&mode!=Mode.DASH&&tick-lastDash>=9&&(!airDashed||s.grounded)){
             if(!use(1))return done(null,Action.NO_STAMINA);
-            if(!s.grounded&&tick-lastGround>1)airDashed=true;
-            mode=Mode.DASH;dashLeft=8;direction=wish;lastDash=tick;
-            return done(direction.mul(.85*t.dashScale).withY(s.grounded?.035:Math.max(-.04,s.velocity.y()*.2)),Action.DASH);
+            currentAirDash=!s.grounded&&tick-lastGround>1;
+            if(currentAirDash)airDashed=true;
+            mode=Mode.DASH;dashLength=t.profile.dashTicks(currentAirDash);direction=wish;lastDash=tick;
+            return done(direction.mul(t.profile.dashStep(0,currentAirDash,t.dashScale)).withY(s.grounded?.035:Math.max(-.04,s.velocity.y()*.2)),Action.DASH);
         }
         // Physical wall and a directed input away from it; a sequence cannot scale one flat wall repeatedly.
         if(jump&&!s.grounded&&tick-lastGround>1&&s.wallNormal.lengthSq()>.1&&tick-lastWall>=6
@@ -122,9 +129,15 @@ public final class MovementState {
             return done(direction.mul(slideSpeed).withY(Math.min(.05,s.velocity.y())),Action.NONE);
         }
         if(mode==Mode.DASH) {
-            if(--dashLeft<=0||s.obstructed){mode=Mode.NORMAL;return done(null,Action.NONE);}
-            double speed=(.48+.34*dashLeft/8.0)*t.dashScale;
+            if(tick-lastDash>=dashLength||s.obstructed){mode=Mode.NORMAL;return done(null,Action.NONE);}
+            double speed=t.profile.dashStep(tick-lastDash,currentAirDash,t.dashScale);
             return done(direction.mul(speed).withY(s.velocity.y()),Action.NONE);
+        }
+        if(steeringLeft>0){steeringLeft--;
+            if(!s.grounded&&(input.forward()!=0||input.strafe()!=0)&&s.velocity.horizontal()>.06){
+                V3 steered=s.velocity.flat().unit().mul(.94).add(wish.mul(.06)).unit().mul(s.velocity.horizontal());
+                return done(steered.withY(s.velocity.y()),Action.NONE);
+            }
         }
         return done(null,Action.NONE);
     }

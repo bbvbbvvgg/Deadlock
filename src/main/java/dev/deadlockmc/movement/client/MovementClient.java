@@ -27,12 +27,13 @@ import org.lwjgl.glfw.GLFW;
 public final class MovementClient {
     private MovementClient(){}
     private static KeyBinding dash,boost;
+    private static net.minecraft.client.world.ClientWorld lastWorld;
     private static boolean enabled;
     private static final Map<Integer,PoseSample> poses=new HashMap<>();
     private record PoseSample(TraversalPose pose,long t) {}
     public static TraversalPose pose(int entity){
         var world=MinecraftClient.getInstance().world;var p=poses.get(entity);
-        return p==null||world==null||world.getTime()-p.t()>22?TraversalPose.STAND:p.pose();
+        return p==null||world==null||world.getTime()<p.t()||world.getTime()-p.t()>22?TraversalPose.STAND:p.pose();
     }
     private static Perspective previous;
     private static MoveInput sent=MoveInput.NONE; private static int ticker,actionTicks;
@@ -59,7 +60,7 @@ public final class MovementClient {
         HudRenderCallback.EVENT.register((ctx,delta)->draw(ctx,MinecraftClient.getInstance()));
     }
     private static void reset(MinecraftClient mc){
-        poses.clear();
+        poses.clear();lastWorld=null;
         // A player who deliberately switched camera afterwards gets to keep their choice.
         if(enabled&&previous!=null&&mc.options.getPerspective()==Perspective.THIRD_PERSON_BACK)mc.options.setPerspective(previous);
         ClientAim.reset();enabled=false;previous=null;sent=MoveInput.NONE;cue=MovementState.Action.NONE;actionTicks=0;
@@ -67,7 +68,12 @@ public final class MovementClient {
     }
     public static boolean shoulderView(){return enabled&&MinecraftClient.getInstance().options.getPerspective()==Perspective.THIRD_PERSON_BACK;}
     private static void tick(MinecraftClient mc){
+        if(mc.world!=lastWorld){poses.clear();lastWorld=mc.world;}
         if(mc.world!=null&&mc.world.getTime()%20==0)poses.values().removeIf(p->mc.world.getTime()-p.t()>22);
+        // Preserve very short clicks even when key-up lands before the next 20 Hz sample.
+        boolean tappedDash=false,tappedBoost=false;
+        while(dash.wasPressed())tappedDash=true;
+        while(boost.wasPressed())tappedBoost=true;
         var game=ClientState.get();
         boolean playing=mc.player!=null&&mc.world!=null&&game.active()&&game.participating();
         if(!playing){if(enabled)reset(mc);return;}
@@ -75,10 +81,10 @@ public final class MovementClient {
         if(actionTicks>0)actionTicks--;
         int keys=0,f=0,s=0;
         if(mc.currentScreen==null&&mc.isWindowFocused()&&mc.player.isAlive()){
-            if(dash.isPressed())keys|=MoveInput.DASH;
+            if(dash.isPressed()||tappedDash)keys|=MoveInput.DASH;
             if(mc.options.jumpKey.isPressed())keys|=MoveInput.JUMP|MoveInput.GRAB;
             if(mc.options.sneakKey.isPressed())keys|=MoveInput.CROUCH;
-            if(boost.isPressed()||(state.mode()==MovementState.Mode.RAIL&&mc.options.sprintKey.isPressed()))keys|=MoveInput.BOOST;
+            if(tappedBoost||boost.isPressed()||(state.mode()==MovementState.Mode.RAIL&&mc.options.sprintKey.isPressed()))keys|=MoveInput.BOOST;
             f=(mc.options.forwardKey.isPressed()?1:0)-(mc.options.backKey.isPressed()?1:0);
             s=(mc.options.leftKey.isPressed()?1:0)-(mc.options.rightKey.isPressed()?1:0);
         }
