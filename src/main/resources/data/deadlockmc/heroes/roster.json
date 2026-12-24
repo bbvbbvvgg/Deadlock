@@ -1,0 +1,5613 @@
+[
+  {
+    "id": 1,
+    "slug": "infernus",
+    "class": "hero_inferno",
+    "name": "Infernus",
+    "health": 785,
+    "stamina": 3,
+    "color": "#C93C26",
+    "weaponId": "citadel_weapon_inferno_set",
+    "abilities": [
+      {
+        "slot": 0,
+        "id": 491391007,
+        "name": "Napalm",
+        "params": {
+          "AbilityCooldown": 25.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 20.0,
+          "AbilityUnitTargetLimit": 1.0,
+          "AbilityCastDelay": 0.1,
+          "AbilityChannelTime": 0.0,
+          "AbilityPostCastDuration": 0.0,
+          "AbilityCharges": 1.0,
+          "AbilityCooldownBetweenCharge": 6.0,
+          "ChannelMoveSpeed": 18.0,
+          "AbilityResourceCost": 0.0,
+          "TechPower": 0.0,
+          "WeaponPower": 0.0,
+          "TickRate": 0.5,
+          "ParticleRadiusMultiplier": 1.15,
+          "IncomingDamagePercentFromCaster": 16.0,
+          "DebuffDuration": 8.0,
+          "Damage": 40.0,
+          "LifestealPercentHero": 0.0,
+          "HeightOffGround": 50.0,
+          "GrowthPerMeter": 0.475,
+          "InitialWidth": 1.5,
+          "SlowDuration": 4.0,
+          "SlowPercent": 28.0,
+          "HealAmpReceivePenaltyPercent": 0.0,
+          "HealAmpRegenPenaltyPercent": 0.0
+        },
+        "tiers": [
+          {
+            "AbilityCharges": 1.0
+          },
+          {
+            "LifestealPercentHero": 20.0
+          },
+          {
+            "IncomingDamagePercentFromCaster": 17.0,
+            "HealAmpReceivePenaltyPercent": -33.0,
+            "HealAmpRegenPenaltyPercent": -33.0
+          }
+        ],
+        "scaling": {
+          "Damage": 0.6
+        }
+      },
+      {
+        "slot": 1,
+        "id": 3516947824,
+        "name": "Flame Dash",
+        "params": {
+          "AbilityCooldown": 38.0,
+          "AbilityDuration": 3.0,
+          "AbilityCastRange": 0.0,
+          "AbilityUnitTargetLimit": 1.0,
+          "AbilityCastDelay": 0.2,
+          "AbilityChannelTime": 0.0,
+          "AbilityPostCastDuration": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": 14.0,
+          "ChannelMoveSpeed": 18.0,
+          "AbilityResourceCost": 0.0,
+          "TechPower": 0.0,
+          "WeaponPower": 0.0,
+          "DashSpeed": 12.0,
+          "DashAirSpeed": 8.0,
+          "FlameAuraRadius": 4.5,
+          "DPS": 30.0,
+          "AuraLingerDuration": 1.0,
+          "TickRate": 0.5,
+          "GroundFlameDuration": 4.0,
+          "GroundAuraSpacing": 1.0,
+          "SpeedBurstSpeed": 20.0,
+          "SpeedBurstDuration": 0.0,
+          "SideMoveSpeedReduction": -65.0,
+          "DebuffDuration": 0.0,
+          "FlameDashJumpBonus": 50.0,
+          "FireRateSlow": 0.0,
+          "SlowResistance": 50.0
+        },
+        "tiers": [
+          {
+            "AbilityCooldown": -12.0
+          },
+          {
+            "DPS": 20.0,
+            "GroundFlameDuration": 1.0
+          },
+          {
+            "AbilityCharges": 2.0
+          }
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 2,
+        "id": 1593133799,
+        "name": "Afterburn",
+        "params": {
+          "AbilityCooldown": 0.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityUnitTargetLimit": 1.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityChannelTime": 0.0,
+          "AbilityPostCastDuration": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "ChannelMoveSpeed": -1.0,
+          "AbilityResourceCost": 0.0,
+          "TechPower": 0.0,
+          "WeaponPower": 0.0,
+          "BuildUpDuration": 17.0,
+          "BuildUpBulletPercentPerHit": 8.1,
+          "CritBuildup": 15.4,
+          "RefillDuration": 0.5,
+          "RefillDurationCrit": 1.0,
+          "TickRate": 0.5,
+          "BurnDurationBase": 3.0,
+          "BurnDuration": 3.0,
+          "DPS": 14.0,
+          "OutgoingTechDamagePercent": 0.0
+        },
+        "tiers": [
+          {
+            "DPS": 16.0
+          },
+          {
+            "OutgoingTechDamagePercent": -35.0
+          },
+          {
+            "BurnDuration": 3.0
+          }
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 3,
+        "id": 1142270357,
+        "name": "Concussive Combustion",
+        "params": {
+          "AbilityCooldown": 190.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityUnitTargetLimit": 1.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityChannelTime": 0.0,
+          "AbilityPostCastDuration": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "ChannelMoveSpeed": -1.0,
+          "AbilityResourceCost": 0.0,
+          "TechPower": 0.0,
+          "WeaponPower": 0.0,
+          "ExplodeDelay": 3.25,
+          "StunDuration": 1.25,
+          "Damage": 125.0,
+          "Radius": 12.0,
+          "SlowDuration": 0.0,
+          "SlowPercent": 0.0,
+          "LifeStealPercentOnHit": 0.0,
+          "FireRatePerHero": 0.0,
+          "BuffDuration": 0.0
+        },
+        "tiers": [
+          {
+            "Damage": 100.0
+          },
+          {
+            "AbilityCooldown": -65.0,
+            "LifeStealPercentOnHit": 100.0
+          },
+          {
+            "StunDuration": 0.9,
+            "Radius": 10.0,
+            "scale:Damage": 0.4
+          }
+        ],
+        "scaling": {}
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "slug": "seven",
+    "class": "hero_gigawatt",
+    "name": "Seven",
+    "health": 695,
+    "stamina": 3,
+    "color": "#CC861E",
+    "weaponId": "citadel_weapon_gigawatt_set",
+    "abilities": [
+      {
+        "slot": 0,
+        "id": 1065103387,
+        "name": "Lightning Ball",
+        "params": {
+          "AbilityCooldown": 26.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.2,
+          "AbilityCharges": 1.0,
+          "AbilityCooldownBetweenCharge": 6.0,
+          "DPS": 75.0,
+          "TickRate": 0.1
+        },
+        "tiers": [
+          {
+            "AbilityCharges": 1.0
+          },
+          {},
+          {
+            "DPS": 58.5
+          }
+        ],
+        "scaling": {
+          "DPS": 0.5
+        }
+      },
+      {
+        "slot": 1,
+        "id": 1074714947,
+        "name": "Static Charge",
+        "params": {
+          "AbilityCooldown": 42.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 15.0,
+          "AbilityCastDelay": 0.2,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Damage": 35.0,
+          "StunDuration": 0.9
+        },
+        "tiers": [
+          {
+            "AbilityCooldown": -20.0
+          },
+          {
+            "AbilityCastRange": 5.0
+          },
+          {
+            "StunDuration": 1.1,
+            "Damage": 160.0
+          }
+        ],
+        "scaling": {
+          "Damage": 0.792137
+        }
+      },
+      {
+        "slot": 2,
+        "id": 539192269,
+        "name": "Power Surge",
+        "params": {
+          "AbilityCooldown": 50.0,
+          "AbilityDuration": 10.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.2,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "DebuffDuration": 0.0
+        },
+        "tiers": [
+          {
+            "AbilityCooldown": -18.0
+          },
+          {},
+          {
+            "DebuffDuration": 10.0,
+            "AbilityDuration": 10.0
+          }
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 3,
+        "id": 2061574352,
+        "name": "Storm Cloud",
+        "params": {
+          "AbilityCooldown": 205.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Radius": 30.0,
+          "DPS": 95.0
+        },
+        "tiers": [
+          {},
+          {
+            "Radius": 10.0
+          },
+          {
+            "DPS": 65.0
+          }
+        ],
+        "scaling": {
+          "DPS": 0.6
+        }
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "slug": "vindicta",
+    "class": "hero_hornet",
+    "name": "Vindicta",
+    "health": 715,
+    "stamina": 2,
+    "color": "#A2C7E5",
+    "weaponId": "citadel_weapon_hornet_set",
+    "abilities": [
+      {
+        "slot": 0,
+        "id": 537527508,
+        "name": "Stake",
+        "params": {
+          "AbilityCooldown": 40.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityUnitTargetLimit": 1.0,
+          "AbilityCastDelay": 0.2,
+          "AbilityChannelTime": 0.0,
+          "AbilityPostCastDuration": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "ChannelMoveSpeed": -1.0,
+          "AbilityResourceCost": 0.0,
+          "TechPower": 0.0,
+          "WeaponPower": 0.0,
+          "Damage": 40.0,
+          "SlowPercent": 40.0,
+          "ChainLength": 9.0,
+          "CaptureRadius": 9.0,
+          "ChainDuration": 1.75,
+          "HasDisarm": 0.0,
+          "EnemyDragSpeed": 1000.0,
+          "FireRateSlow": 0.0
+        },
+        "tiers": [
+          {
+            "Damage": 45.0
+          },
+          {
+            "AbilityCooldown": -22.0
+          },
+          {
+            "ChainDuration": 0.75,
+            "CaptureRadius": 2.0
+          }
+        ],
+        "scaling": {
+          "Damage": 0.5
+        }
+      },
+      {
+        "slot": 1,
+        "id": 1796564033,
+        "name": "Flight",
+        "params": {
+          "AbilityCooldown": 42.0,
+          "AbilityDuration": 13.0,
+          "AbilityCastRange": 0.0,
+          "AbilityUnitTargetLimit": 1.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityChannelTime": 0.2,
+          "AbilityPostCastDuration": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "ChannelMoveSpeed": 0.0,
+          "AbilityResourceCost": 0.0,
+          "TechPower": 0.0,
+          "WeaponPower": 0.0,
+          "FlyingItemCastRange": 50.0,
+          "GravityScale": 0.0,
+          "MaxFallSpeed": 0.0,
+          "MaxFlyHeight": 1720.0,
+          "JumpVelocity": 1000.0,
+          "AirSpeedBonus": 0.0,
+          "AirSideMoveSpeedPercentage": -35.0,
+          "MinVelocityZ": -20.0,
+          "WeaponRecoilReduction": 40.0,
+          "MagicDamagePerBullet": 10.0,
+          "BonusClipSizePercent": 0.0,
+          "RefreshOnKill": 0.0
+        },
+        "tiers": [
+          {
+            "BonusClipSizePercent": 50.0
+          },
+          {
+            "AbilityDuration": 10.0
+          },
+          {
+            "MagicDamagePerBullet": 10.0,
+            "scale:MagicDamagePerBullet": 0.1,
+            "RefreshOnKill": 1.0
+          }
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 2,
+        "id": 2048438176,
+        "name": "Crow Familiar",
+        "params": {
+          "AbilityCooldown": 32.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityUnitTargetLimit": 1.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityChannelTime": 0.0,
+          "AbilityPostCastDuration": 0.2,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "ChannelMoveSpeed": -1.0,
+          "AbilityResourceCost": 0.0,
+          "TechPower": 0.0,
+          "WeaponPower": 0.0,
+          "DotHealthPercent": 2.2,
+          "TickRate": 1.0,
+          "ImpactDamage": 40.0,
+          "DebuffDuration": 5.0,
+          "VisualSplashRadius": 4.0,
+          "TargetBounceRange": 0.0,
+          "TargetBounceCount": 0.0,
+          "HealAmpReceivePenaltyPercent": 0.0,
+          "HealAmpRegenPenaltyPercent": 0.0,
+          "BulletResistReduction": -6.0,
+          "TechArmorDamageReduction": -6.0,
+          "FireRateSlow": 0.0
+        },
+        "tiers": [
+          {
+            "HealAmpReceivePenaltyPercent": -35.0,
+            "HealAmpRegenPenaltyPercent": -35.0
+          },
+          {
+            "AbilityCooldown": -16.0,
+            "DotHealthPercent": 0.5
+          },
+          {
+            "BulletResistReduction": -8.0,
+            "TechArmorDamageReduction": -8.0,
+            "DebuffDuration": 2.0
+          }
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 3,
+        "id": 775377419,
+        "name": "Assassinate",
+        "params": {
+          "AbilityCooldown": 55.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityUnitTargetLimit": 1.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityChannelTime": 0.0,
+          "AbilityPostCastDuration": 0.0,
+          "AbilityCharges": 2.0,
+          "AbilityCooldownBetweenCharge": 2.5,
+          "ChannelMoveSpeed": -1.0,
+          "AbilityResourceCost": 0.0,
+          "TechPower": 0.0,
+          "WeaponPower": 0.0,
+          "Range": 1000.0,
+          "Damage": 90.0,
+          "ShotRadius": 4.0,
+          "LowHealthEnemyDamageBonus": 90.0,
+          "LowHealthEnemyThresholdPct": 50.0,
+          "ViewPunch": 2.5,
+          "MoveSpeed": 4.0,
+          "MaxSoundDistance": 2000.0,
+          "WeaponDamageBonusPerKill": 6.0,
+          "BonusGoldOnKill": 250.0,
+          "HeadshotBonus": 20.0,
+          "MinChargeDamagePercent": 50.0,
+          "TimeToFullCharge": 1.0
+        },
+        "tiers": [
+          {
+            "AbilityCooldown": -15.0
+          },
+          {
+            "LowHealthEnemyDamageBonus": 80.0
+          },
+          {
+            "WeaponDamageBonusPerKill": 4.0
+          }
+        ],
+        "scaling": {
+          "Damage": 0.93,
+          "LowHealthEnemyDamageBonus": 2.3
+        }
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "slug": "lady_geist",
+    "class": "hero_ghost",
+    "name": "Lady Geist",
+    "health": 830,
+    "stamina": 3,
+    "color": "#218440",
+    "weaponId": "citadel_weapon_ghost_set",
+    "abilities": [
+      {
+        "slot": 0,
+        "id": 715325746,
+        "name": "Essence Bomb",
+        "params": {
+          "AbilityCooldown": 14.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Damage": 85.0,
+          "Radius": 7.0
+        },
+        "tiers": [
+          {
+            "AbilityCooldown": -5.0
+          },
+          {
+            "Damage": 45.0,
+            "Radius": 2.0
+          },
+          {}
+        ],
+        "scaling": {
+          "Damage": 1.3
+        }
+      },
+      {
+        "slot": 1,
+        "id": 218284420,
+        "name": "Life Drain",
+        "params": {
+          "AbilityCooldown": 34.0,
+          "AbilityDuration": 2.5,
+          "AbilityCastRange": 18.0,
+          "AbilityCastDelay": 0.2,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": 0.1,
+          "TickRate": 0.1
+        },
+        "tiers": [
+          {},
+          {
+            "AbilityDuration": 2.5
+          },
+          {
+            "AbilityCharges": 3.0
+          }
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 2,
+        "id": 3230530872,
+        "name": "Malice",
+        "params": {
+          "AbilityCooldown": 6.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.12,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "DebuffDuration": 9.0
+        },
+        "tiers": [
+          {
+            "AbilityCooldown": -3.0
+          },
+          {},
+          {}
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 3,
+        "id": 1307289689,
+        "name": "Soul Exchange",
+        "params": {
+          "AbilityCooldown": 220.0,
+          "AbilityDuration": 0.25,
+          "AbilityCastRange": 5.5,
+          "AbilityCastDelay": 0.1,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0
+        },
+        "tiers": [
+          {
+            "AbilityCooldown": -50.0
+          },
+          {},
+          {}
+        ],
+        "scaling": {}
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "slug": "abrams",
+    "class": "hero_atlas",
+    "name": "Abrams",
+    "health": 760,
+    "stamina": 3,
+    "color": "#2092AE",
+    "weaponId": "citadel_weapon_bull_set",
+    "abilities": [
+      {
+        "slot": 0,
+        "id": 4072270083,
+        "name": "Siphon Life",
+        "params": {
+          "AbilityCooldown": 42.0,
+          "AbilityDuration": 4.0,
+          "AbilityCastRange": 0.0,
+          "AbilityUnitTargetLimit": 1.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityChannelTime": 0.0,
+          "AbilityPostCastDuration": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "ChannelMoveSpeed": -1.0,
+          "AbilityResourceCost": 0.0,
+          "TechPower": 0.0,
+          "WeaponPower": 0.0,
+          "Radius": 8.0,
+          "HealingFactor": 70.0,
+          "NonHeroHealingFactor": 35.0,
+          "DPS": 22.0,
+          "TickRate": 0.25
+        },
+        "tiers": [
+          {
+            "AbilityCooldown": -20.0
+          },
+          {
+            "AbilityDuration": 2.0
+          },
+          {
+            "DPS": 22.0,
+            "scale:DPS": 0.12,
+            "Radius": 2.0
+          }
+        ],
+        "scaling": {
+          "DPS": 0.6
+        }
+      },
+      {
+        "slot": 1,
+        "id": 2824119765,
+        "name": "Shoulder Charge",
+        "params": {
+          "AbilityCooldown": 33.0,
+          "AbilityDuration": 1.4,
+          "AbilityCastRange": 0.0,
+          "AbilityUnitTargetLimit": 1.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityChannelTime": 0.0,
+          "AbilityPostCastDuration": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "ChannelMoveSpeed": -1.0,
+          "AbilityResourceCost": 0.0,
+          "TechPower": 0.0,
+          "WeaponPower": 0.0,
+          "Damage": 30.0,
+          "SpeedInitial": 18.75,
+          "ChargeSpeedMax": 30.0,
+          "ChargeDragVerticalOffset": 30.0,
+          "TossSpeed": 0.0,
+          "TossUpMagnitude": 0.5,
+          "SideMoveSpeedReduction": -65.0,
+          "TurnRateMax": 140.0,
+          "CameraTurnRateMax": 200.0,
+          "ChargeRadius": 2.2,
+          "WeaponDamageBonus": 0.0,
+          "WeaponPowerIncreaseDuration": 0.0,
+          "CollidePlayersStopTime": 0.3,
+          "StunDuration": 0.3,
+          "SlowPercent": 0.0,
+          "SlowDuration": 0.0
+        },
+        "tiers": [
+          {
+            "SlowPercent": 32.0,
+            "SlowDuration": 3.0
+          },
+          {
+            "StunDuration": 0.8
+          },
+          {
+            "AbilityCooldown": -18.0,
+            "WeaponDamageBonus": 1.5,
+            "WeaponPowerIncreaseDuration": 6.0
+          }
+        ],
+        "scaling": {
+          "Damage": 1.4
+        }
+      },
+      {
+        "slot": 2,
+        "id": 715762406,
+        "name": "Infernal Resilience",
+        "params": {
+          "AbilityCooldown": 0.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityUnitTargetLimit": 1.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityChannelTime": 0.0,
+          "AbilityPostCastDuration": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "ChannelMoveSpeed": -1.0,
+          "AbilityResourceCost": 0.0,
+          "TechPower": 0.0,
+          "WeaponPower": 0.0,
+          "RegenIncomingDamagePercent": 13.0,
+          "RegenIncomingDamageDuration": 20.0,
+          "RegenDamageInterval": 1.0,
+          "BonusMaxHealth": 0.0,
+          "BonusHealthRegen": 1.0,
+          "StatusResistancePercent": 0.0,
+          "MeleeLifesteal": 0.0,
+          "NonHeroHealPct": 40.0
+        },
+        "tiers": [
+          {
+            "BonusMaxHealth": 200.0
+          },
+          {
+            "MeleeLifesteal": 18.0
+          },
+          {
+            "RegenIncomingDamagePercent": 9.0,
+            "StatusResistancePercent": 20.0
+          }
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 3,
+        "id": 509856396,
+        "name": "Seismic Impact",
+        "params": {
+          "AbilityCooldown": 215.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityUnitTargetLimit": 1.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityChannelTime": 0.0,
+          "AbilityPostCastDuration": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "ChannelMoveSpeed": -1.0,
+          "AbilityResourceCost": 0.0,
+          "TechPower": 0.0,
+          "WeaponPower": 0.0,
+          "ImpactRadius": 9.0,
+          "ImpactHeight": 6.0,
+          "Damage": 100.0,
+          "StunDuration": 1.6,
+          "BonusMaxHealthPerHero": 0.0,
+          "BonusFireRatePerHero": 0.0,
+          "LandingBonusesDuration": 0.0,
+          "ImmunityDuration": 0.0,
+          "TossSpeed": 450.0
+        },
+        "tiers": [
+          {
+            "AbilityCooldown": -30.0
+          },
+          {
+            "StunDuration": 0.8
+          },
+          {
+            "ImmunityDuration": 5.0,
+            "ImpactRadius": 6.0
+          }
+        ],
+        "scaling": {
+          "Damage": 2.325
+        }
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "slug": "wraith",
+    "class": "hero_wraith",
+    "name": "Wraith",
+    "health": 695,
+    "stamina": 3,
+    "color": "#944D78",
+    "weaponId": "citadel_weapon_wraith_set",
+    "abilities": [
+      {
+        "slot": 0,
+        "id": 1999680326,
+        "name": "Card Trick",
+        "params": {
+          "AbilityCooldown": 0.6,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 500.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityCharges": 2.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Damage": 45.0,
+          "Radius": 4.0
+        },
+        "tiers": [
+          {
+            "AbilityCharges": 2.0
+          },
+          {
+            "Damage": 40.0
+          },
+          {}
+        ],
+        "scaling": {
+          "Damage": 0.55
+        }
+      },
+      {
+        "slot": 1,
+        "id": 4147641675,
+        "name": "Project Mind",
+        "params": {
+          "AbilityCooldown": 50.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 25.0,
+          "AbilityCastDelay": 1.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0
+        },
+        "tiers": [
+          {
+            "AbilityCastRange": 15.0
+          },
+          {},
+          {
+            "AbilityCooldown": -32.0
+          }
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 2,
+        "id": 1842576017,
+        "name": "Full Auto",
+        "params": {
+          "AbilityCooldown": 45.0,
+          "AbilityDuration": 5.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Radius": 0.0
+        },
+        "tiers": [
+          {
+            "AbilityCooldown": -20.0
+          },
+          {
+            "AbilityDuration": 3.0
+          },
+          {}
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 3,
+        "id": 2981692841,
+        "name": "Telekinesis",
+        "params": {
+          "AbilityCooldown": 150.0,
+          "AbilityDuration": 2.25,
+          "AbilityCastRange": 10.0,
+          "AbilityCastDelay": 0.45,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Damage": 100.0
+        },
+        "tiers": [
+          {
+            "Damage": 100.0
+          },
+          {
+            "AbilityCooldown": -45.0
+          },
+          {
+            "AbilityDuration": 1.5,
+            "AbilityCastRange": 6.0
+          }
+        ],
+        "scaling": {
+          "Damage": 1.0
+        }
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "slug": "mcginnis",
+    "class": "hero_forge",
+    "name": "McGinnis",
+    "health": 740,
+    "stamina": 2,
+    "color": "#23549D",
+    "weaponId": "citadel_weapon_engineer_set",
+    "abilities": [
+      {
+        "slot": 0,
+        "id": 3133377790,
+        "name": "Mini Turret",
+        "params": {
+          "AbilityCooldown": 18.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 20.0,
+          "AbilityCastDelay": 0.2,
+          "AbilityCharges": 1.0,
+          "AbilityCooldownBetweenCharge": 3.0,
+          "TickRate": 0.5
+        },
+        "tiers": [
+          {},
+          {
+            "AbilityCharges": 2.0
+          },
+          {}
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 1,
+        "id": 2142734020,
+        "name": "Medicinal Specter",
+        "params": {
+          "AbilityCooldown": 50.0,
+          "AbilityDuration": 6.5,
+          "AbilityCastRange": 15.0,
+          "AbilityCastDelay": 0.2,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0
+        },
+        "tiers": [
+          {
+            "AbilityDuration": 1.5
+          },
+          {
+            "AbilityCooldown": -20.0
+          },
+          {}
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 2,
+        "id": 1725685134,
+        "name": "Spectral Wall",
+        "params": {
+          "AbilityCooldown": 50.0,
+          "AbilityDuration": 6.0,
+          "AbilityCastRange": 50.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Damage": 60.0,
+          "DebuffDuration": 0.0
+        },
+        "tiers": [
+          {
+            "DebuffDuration": 7.0
+          },
+          {
+            "AbilityCooldown": -20.0,
+            "AbilityDuration": 2.0
+          },
+          {}
+        ],
+        "scaling": {
+          "Damage": 0.731203
+        }
+      },
+      {
+        "slot": 3,
+        "id": 3503044146,
+        "name": "Heavy Barrage",
+        "params": {
+          "AbilityCooldown": 200.0,
+          "AbilityDuration": 8.0,
+          "AbilityCastRange": 36.0,
+          "AbilityCastDelay": 0.2,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0
+        },
+        "tiers": [
+          {},
+          {
+            "AbilityCooldown": -45.0,
+            "AbilityDuration": 6.0
+          },
+          {}
+        ],
+        "scaling": {}
+      }
+    ]
+  },
+  {
+    "id": 10,
+    "slug": "paradox",
+    "class": "hero_chrono",
+    "name": "Paradox",
+    "health": 695,
+    "stamina": 3,
+    "color": "#983952",
+    "weaponId": "citadel_weapon_chrono_set",
+    "abilities": [
+      {
+        "slot": 0,
+        "id": 58655583,
+        "name": "Pulse Grenade",
+        "params": {
+          "AbilityCooldown": 32.0,
+          "AbilityDuration": 3.2,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.2,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Radius": 5.5,
+          "DebuffDuration": 8.0
+        },
+        "tiers": [
+          {
+            "AbilityCooldown": -12.0
+          },
+          {},
+          {
+            "AbilityDuration": 1.6
+          }
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 1,
+        "id": 1366719170,
+        "name": "Time Wall",
+        "params": {
+          "AbilityCooldown": 25.0,
+          "AbilityDuration": 5.5,
+          "AbilityCastRange": 200.0,
+          "AbilityCastDelay": 0.2,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": 2.0,
+          "DebuffDuration": 0.0
+        },
+        "tiers": [
+          {
+            "AbilityDuration": 3.5
+          },
+          {
+            "DebuffDuration": 2.3
+          },
+          {
+            "AbilityCharges": 3.0
+          }
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 2,
+        "id": 1128670012,
+        "name": "Kinetic Carbine",
+        "params": {
+          "AbilityCooldown": 28.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0
+        },
+        "tiers": [
+          {},
+          {
+            "AbilityCooldown": -12.0
+          },
+          {}
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 3,
+        "id": 2917891787,
+        "name": "Paradoxical Swap",
+        "params": {
+          "AbilityCooldown": 95.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 25.0,
+          "AbilityCastDelay": 0.15,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "TickRate": 0.25
+        },
+        "tiers": [
+          {},
+          {
+            "AbilityCastRange": 13.0,
+            "AbilityCooldown": -30.0
+          },
+          {}
+        ],
+        "scaling": {}
+      }
+    ]
+  },
+  {
+    "id": 11,
+    "slug": "dynamo",
+    "class": "hero_dynamo",
+    "name": "Dynamo",
+    "health": 830,
+    "stamina": 3,
+    "color": "#D0B945",
+    "weaponId": "citadel_weapon_sumo_set",
+    "abilities": [
+      {
+        "slot": 0,
+        "id": 3760705623,
+        "name": "Kinetic Pulse",
+        "params": {
+          "AbilityCooldown": 26.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.42,
+          "AbilityCharges": 1.0,
+          "AbilityCooldownBetweenCharge": 5.0,
+          "Damage": 115.0,
+          "DebuffDuration": 0.0
+        },
+        "tiers": [
+          {
+            "AbilityCharges": 1.0
+          },
+          {},
+          {
+            "Damage": 135.0
+          }
+        ],
+        "scaling": {
+          "Damage": 1.55
+        }
+      },
+      {
+        "slot": 1,
+        "id": 2031714424,
+        "name": "Quantum Entanglement",
+        "params": {
+          "AbilityCooldown": 20.0,
+          "AbilityDuration": 1.4,
+          "AbilityCastRange": 10.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0
+        },
+        "tiers": [
+          {
+            "AbilityCastRange": 6.0
+          },
+          {
+            "AbilityCooldown": -6.0
+          },
+          {}
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 2,
+        "id": 492030745,
+        "name": "Rejuvenating Aurora",
+        "params": {
+          "AbilityCooldown": 48.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0
+        },
+        "tiers": [
+          {},
+          {
+            "AbilityCooldown": -20.0
+          },
+          {}
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 3,
+        "id": 249410288,
+        "name": "Singularity",
+        "params": {
+          "AbilityCooldown": 250.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.2,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "DPS": 75.0,
+          "TickRate": 0.25
+        },
+        "tiers": [
+          {},
+          {},
+          {}
+        ],
+        "scaling": {
+          "DPS": 0.28
+        }
+      }
+    ]
+  },
+  {
+    "id": 12,
+    "slug": "kelvin",
+    "class": "hero_kelvin",
+    "name": "Kelvin",
+    "health": 830,
+    "stamina": 3,
+    "color": "#74ABBC",
+    "weaponId": "citadel_weapon_kelvin_set",
+    "abilities": [
+      {
+        "slot": 0,
+        "id": 18921423,
+        "name": "Frost Grenade",
+        "params": {
+          "AbilityCooldown": 30.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityUnitTargetLimit": 1.0,
+          "AbilityCastDelay": 0.1,
+          "AbilityChannelTime": 0.0,
+          "AbilityPostCastDuration": 0.0,
+          "AbilityCharges": 2.0,
+          "AbilityCooldownBetweenCharge": 7.0,
+          "ChannelMoveSpeed": -1.0,
+          "AbilityResourceCost": 0.0,
+          "TechPower": 0.0,
+          "WeaponPower": 0.0,
+          "Radius": 6.5,
+          "Damage": 60.0,
+          "SlowPercent": 32.0,
+          "SlowDuration": 4.0,
+          "HealAmount": 60.0,
+          "PauseStaminaRegen": 0.0,
+          "AuraDuration": 0.0,
+          "AuraSlowAmount": -75.0,
+          "AuraHPS": 0.0
+        },
+        "tiers": [
+          {
+            "Damage": 30.0,
+            "HealAmount": 30.0
+          },
+          {
+            "PauseStaminaRegen": 1.0,
+            "AbilityCooldown": -10.0
+          },
+          {
+            "Radius": 2.0,
+            "scale:HealAmount": 0.9,
+            "scale:Damage": 0.8
+          }
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 1,
+        "id": 1963397252,
+        "name": "Ice Path",
+        "params": {
+          "AbilityCooldown": 50.0,
+          "AbilityDuration": 8.0,
+          "AbilityCastRange": 0.0,
+          "AbilityUnitTargetLimit": 1.0,
+          "AbilityCastDelay": 0.2,
+          "AbilityChannelTime": 0.0,
+          "AbilityPostCastDuration": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "ChannelMoveSpeed": -1.0,
+          "AbilityResourceCost": 0.0,
+          "TechPower": 0.0,
+          "WeaponPower": 0.0,
+          "IcePathInterval": 0.5,
+          "CameraDistance": 250.0,
+          "PopupForce": 30.0,
+          "MinHeight": 20.0,
+          "IcePathAuraDuration": 18.0,
+          "ModifierRadius": 5.0,
+          "IcePathShardRadius": 1.2,
+          "IcePathEdgeWidth": 0.7,
+          "IcePathPullInStrength": 20.0,
+          "MoveSpeedBonus": 2.0,
+          "SprintSpeedBonus": 2.0,
+          "BonusTechDamagePercent": 0.0,
+          "SlowResistancePercent": 60.0,
+          "SlideScale": 50.0,
+          "BonusSpiritMeter": 0.0,
+          "BonusSpiritMax": 0.0,
+          "BonusSpiritLingerDuration": 0.0,
+          "MoveWhileShootingSpeedPenaltyReductionPercent": 100.0,
+          "MoveWhileZoomedSpeedPenaltyReductionPercent": 100.0,
+          "BulletResist": 0.0,
+          "BonusSpiritPct": 0.0,
+          "BonusSpirit": 0.0,
+          "ExplodeDamage": 0.0,
+          "ExplodeRadius": 5.0,
+          "ExplodeInterval": 0.15
+        },
+        "tiers": [
+          {
+            "MoveSpeedBonus": 2.0,
+            "BulletResist": 35.0
+          },
+          {
+            "AbilityCooldown": -25.0
+          },
+          {
+            "BonusSpiritPct": 30.0,
+            "BonusSpirit": 20.0
+          }
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 2,
+        "id": 2351041382,
+        "name": "Arctic Beam",
+        "params": {
+          "AbilityCooldown": 29.0,
+          "AbilityDuration": 5.0,
+          "AbilityCastRange": 0.0,
+          "AbilityUnitTargetLimit": 1.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityChannelTime": 0.0,
+          "AbilityPostCastDuration": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "ChannelMoveSpeed": -1.0,
+          "AbilityResourceCost": 0.0,
+          "TechPower": 0.0,
+          "WeaponPower": 0.0,
+          "ChannelSlowPercent": 8.0,
+          "DPS": 45.0,
+          "MinEffectivenessPercent": 25.0,
+          "TickRate": 0.1,
+          "PathLength": 25.0,
+          "PathWidth": 1.1,
+          "CameraDistance": 250.0,
+          "MaxSlowPercent": 16.0,
+          "MaxFireRateSlowPercent": 20.0,
+          "MaxGroundDashReductionPercent": -18.0,
+          "MaxSlowTime": 2.5,
+          "IceBeamBuildupProcDuration": 2.0,
+          "SlowDuration": 0.6,
+          "BeamSplitCount": 0.0,
+          "BeamSplit": 0.0,
+          "BeamHealCount": 0.0,
+          "BeamHealPerSecond": 0.0
+        },
+        "tiers": [
+          {
+            "MaxSlowPercent": 20.0,
+            "MaxFireRateSlowPercent": 25.0
+          },
+          {
+            "DPS": 20.0,
+            "scale:DPS": 0.5
+          },
+          {
+            "BeamSplit": 10.0,
+            "BeamSplitCount": 2.0,
+            "AbilityCooldown": -13.0
+          }
+        ],
+        "scaling": {
+          "DPS": 0.32,
+          "BeamHealPerSecond": 0.6
+        }
+      },
+      {
+        "slot": 3,
+        "id": 3826390464,
+        "name": "Frozen Shelter",
+        "params": {
+          "AbilityCooldown": 190.0,
+          "AbilityDuration": 5.0,
+          "AbilityCastRange": 8.0,
+          "AbilityUnitTargetLimit": 1.0,
+          "AbilityCastDelay": 0.2,
+          "AbilityChannelTime": 0.0,
+          "AbilityPostCastDuration": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "ChannelMoveSpeed": -1.0,
+          "AbilityResourceCost": 0.0,
+          "TechPower": 0.0,
+          "WeaponPower": 0.0,
+          "Radius": 10.0,
+          "BlockerScaleFactor": 115.0,
+          "GrowTime": 0.2,
+          "EnemyDragSpeed": 1000.0,
+          "BonusHealthRegen": 90.0,
+          "MaxHealthRegen": 0.0,
+          "SlowPercent": 28.0,
+          "FireRateSlow": 0.0,
+          "PurgeOnCast": 0.0,
+          "FreezeEnemies": 0.0
+        },
+        "tiers": [
+          {
+            "AbilityCooldown": -30.0
+          },
+          {
+            "AbilityDuration": 1.5,
+            "FireRateSlow": 20.0
+          },
+          {
+            "BonusHealthRegen": 75.0,
+            "scale:BonusHealthRegen": 1.0,
+            "PurgeOnCast": 1.0
+          }
+        ],
+        "scaling": {}
+      }
+    ]
+  },
+  {
+    "id": 13,
+    "slug": "haze",
+    "class": "hero_haze",
+    "name": "Haze",
+    "health": 695,
+    "stamina": 3,
+    "color": "#AC6133",
+    "weaponId": "citadel_weapon_haze_set",
+    "abilities": [
+      {
+        "slot": 0,
+        "id": 2948410412,
+        "name": "Sleep Dagger",
+        "params": {
+          "AbilityCooldown": 30.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.2,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Damage": 65.0,
+          "DebuffDuration": 0.0
+        },
+        "tiers": [
+          {},
+          {},
+          {
+            "AbilityCooldown": -17.0,
+            "DebuffDuration": 3.0
+          }
+        ],
+        "scaling": {
+          "Damage": 2.2
+        }
+      },
+      {
+        "slot": 1,
+        "id": 2414191464,
+        "name": "Smoke Bomb",
+        "params": {
+          "AbilityCooldown": 33.0,
+          "AbilityDuration": 8.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": 7.0
+        },
+        "tiers": [
+          {},
+          {
+            "AbilityCharges": 2.0
+          },
+          {}
+        ],
+        "scaling": {
+          "AbilityDuration": 0.1
+        }
+      },
+      {
+        "slot": 2,
+        "id": 1080948381,
+        "name": "Fixation",
+        "params": {
+          "AbilityCooldown": 0.0,
+          "AbilityDuration": 6.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0
+        },
+        "tiers": [
+          {},
+          {
+            "AbilityDuration": 5.0
+          },
+          {}
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 3,
+        "id": 731943444,
+        "name": "Bullet Dance",
+        "params": {
+          "AbilityCooldown": 165.0,
+          "AbilityDuration": 3.5,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.4,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Radius": 16.0
+        },
+        "tiers": [
+          {},
+          {},
+          {
+            "AbilityCooldown": -65.0
+          }
+        ],
+        "scaling": {
+          "AbilityDuration": 0.03
+        }
+      }
+    ]
+  },
+  {
+    "id": 14,
+    "slug": "holliday",
+    "class": "hero_astro",
+    "name": "Holliday",
+    "health": 740,
+    "stamina": 2,
+    "color": "#A35A1B",
+    "weaponId": "citadel_weapon_astro_set",
+    "abilities": [
+      {
+        "slot": 0,
+        "id": 1235098866,
+        "name": "Powder Keg",
+        "params": {
+          "AbilityCooldown": 28.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.125,
+          "AbilityCharges": 2.0,
+          "AbilityCooldownBetweenCharge": 7.5,
+          "Radius": 6.0,
+          "ImpactDamage": 40.0,
+          "DPS": 13.3333,
+          "TickRate": 0.5
+        },
+        "tiers": [
+          {
+            "AbilityCooldown": -10.0
+          },
+          {
+            "AbilityCharges": 1.0
+          },
+          {
+            "ImpactDamage": 40.0,
+            "DPS": 13.3333,
+            "AbilityCooldownBetweenCharge": -5.0,
+            "scale:ImpactDamage": 0.25,
+            "scale:DPS": 0.083333
+          }
+        ],
+        "scaling": {
+          "ImpactDamage": 0.525,
+          "DPS": 0.175
+        }
+      },
+      {
+        "slot": 1,
+        "id": 2240607294,
+        "name": "Bounce Pad",
+        "params": {
+          "AbilityCooldown": 41.0,
+          "AbilityDuration": 22.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.08,
+          "AbilityCharges": 1.0,
+          "AbilityCooldownBetweenCharge": 3.5,
+          "Radius": 9.0
+        },
+        "tiers": [
+          {
+            "AbilityCooldown": -10.0
+          },
+          {},
+          {}
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 2,
+        "id": 4179229681,
+        "name": "Crackshot",
+        "params": {
+          "AbilityCooldown": 20.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.15,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Damage": 55.0,
+          "DebuffDuration": 2.0
+        },
+        "tiers": [
+          {},
+          {
+            "Damage": 49.5
+          },
+          {}
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 3,
+        "id": 3190606822,
+        "name": "Spirit Lasso",
+        "params": {
+          "AbilityCooldown": 130.0,
+          "AbilityDuration": 2.25,
+          "AbilityCastRange": 20.0,
+          "AbilityCastDelay": 0.5,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Damage": 80.0
+        },
+        "tiers": [
+          {
+            "Damage": 80.0
+          },
+          {
+            "AbilityDuration": 0.75
+          },
+          {
+            "AbilityCooldown": -40.0
+          }
+        ],
+        "scaling": {}
+      }
+    ]
+  },
+  {
+    "id": 15,
+    "slug": "bebop",
+    "class": "hero_bebop",
+    "name": "Bebop",
+    "health": 830,
+    "stamina": 3,
+    "color": "#9F4734",
+    "weaponId": "citadel_weapon_bebop_set",
+    "abilities": [
+      {
+        "slot": 0,
+        "id": 3089858203,
+        "name": "Exploding Uppercut",
+        "params": {
+          "AbilityCooldown": 22.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0
+        },
+        "tiers": [
+          {
+            "AbilityCooldown": -11.0
+          },
+          {},
+          {}
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 1,
+        "id": 2521902222,
+        "name": "Sticky Bomb",
+        "params": {
+          "AbilityCooldown": 18.0,
+          "AbilityDuration": 3.5,
+          "AbilityCastRange": 6.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Radius": 8.0,
+          "Damage": 85.0,
+          "DebuffDuration": 0.0
+        },
+        "tiers": [
+          {
+            "AbilityCooldown": -8.0
+          },
+          {
+            "Damage": 85.0
+          },
+          {}
+        ],
+        "scaling": {
+          "Damage": 1.5
+        }
+      },
+      {
+        "slot": 2,
+        "id": 1928108461,
+        "name": "Grapple Arm",
+        "params": {
+          "AbilityCooldown": 23.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 30.0,
+          "AbilityCastDelay": 0.1,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Damage": 0.0
+        },
+        "tiers": [
+          {},
+          {
+            "AbilityCastRange": 30.0
+          },
+          {
+            "AbilityCooldown": -11.5
+          }
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 3,
+        "id": 3832675871,
+        "name": "Hyper Beam",
+        "params": {
+          "AbilityCooldown": 120.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 1.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "DPS": 160.0
+        },
+        "tiers": [
+          {
+            "AbilityCooldown": -20.0
+          },
+          {
+            "DPS": 108.0
+          },
+          {}
+        ],
+        "scaling": {
+          "DPS": 2.511
+        }
+      }
+    ]
+  },
+  {
+    "id": 16,
+    "slug": "calico",
+    "class": "hero_nano",
+    "name": "Calico",
+    "health": 695,
+    "stamina": 3,
+    "color": "#572798",
+    "weaponId": "citadel_weapon_nano_set",
+    "abilities": [
+      {
+        "slot": 0,
+        "id": 4131517918,
+        "name": "Gloom Bombs",
+        "params": {
+          "AbilityCooldown": 14.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Damage": 45.0,
+          "Radius": 3.0
+        },
+        "tiers": [
+          {
+            "AbilityCooldown": -3.0
+          },
+          {},
+          {}
+        ],
+        "scaling": {
+          "Damage": 0.644
+        }
+      },
+      {
+        "slot": 1,
+        "id": 1426567660,
+        "name": "Leaping Slash",
+        "params": {
+          "AbilityCooldown": 13.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 9.0,
+          "AbilityCastDelay": 0.1,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "ImpactDamage": 10.0,
+          "HealAmount": 40.0
+        },
+        "tiers": [
+          {
+            "HealAmount": 25.0
+          },
+          {},
+          {
+            "ImpactDamage": 100.0
+          }
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 2,
+        "id": 1009029159,
+        "name": "Ava",
+        "params": {
+          "AbilityCooldown": 30.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0
+        },
+        "tiers": [
+          {},
+          {},
+          {}
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 3,
+        "id": 2054144742,
+        "name": "Return to Shadows",
+        "params": {
+          "AbilityCooldown": 115.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Radius": 7.5,
+          "Damage": 150.0,
+          "HealAmount": 0.0
+        },
+        "tiers": [
+          {
+            "AbilityCooldown": -20.0
+          },
+          {
+            "Damage": 75.0
+          },
+          {
+            "HealAmount": 450.0
+          }
+        ],
+        "scaling": {
+          "Damage": 0.609336
+        }
+      }
+    ]
+  },
+  {
+    "id": 17,
+    "slug": "grey_talon",
+    "class": "hero_orion",
+    "name": "Grey Talon",
+    "health": 740,
+    "stamina": 4,
+    "color": "#5EB083",
+    "weaponId": "citadel_weapon_archer_set",
+    "abilities": [
+      {
+        "slot": 0,
+        "id": 548943648,
+        "name": "Charged Shot",
+        "params": {
+          "AbilityCooldown": 17.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.5,
+          "AbilityCharges": 1.0,
+          "AbilityCooldownBetweenCharge": 4.0,
+          "Damage": 80.0
+        },
+        "tiers": [
+          {
+            "AbilityCharges": 1.0
+          },
+          {
+            "AbilityCooldownBetweenCharge": -2.0
+          },
+          {
+            "scale:Damage": 1.0
+          }
+        ],
+        "scaling": {
+          "Damage": 1.0
+        }
+      },
+      {
+        "slot": 1,
+        "id": 3452399392,
+        "name": "Rain of Arrows",
+        "params": {
+          "AbilityCooldown": 25.0,
+          "AbilityDuration": 4.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.2,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0
+        },
+        "tiers": [
+          {},
+          {
+            "AbilityCooldown": -12.0
+          },
+          {}
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 2,
+        "id": 512733154,
+        "name": "Spirit Snare",
+        "params": {
+          "AbilityCooldown": 34.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Radius": 6.5,
+          "Damage": 25.0,
+          "DebuffDuration": 0.0
+        },
+        "tiers": [
+          {
+            "AbilityCooldown": -20.0
+          },
+          {
+            "DebuffDuration": 10.0
+          },
+          {
+            "Radius": 1.5
+          }
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 3,
+        "id": 3242902780,
+        "name": "Guided Owl",
+        "params": {
+          "AbilityCooldown": 125.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 1.5,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Damage": 230.0,
+          "StunDuration": 0.75
+        },
+        "tiers": [
+          {
+            "Damage": 85.0
+          },
+          {
+            "AbilityCooldown": -40.0
+          },
+          {}
+        ],
+        "scaling": {
+          "Damage": 0.93744
+        }
+      }
+    ]
+  },
+  {
+    "id": 18,
+    "slug": "mo_krill",
+    "class": "hero_krill",
+    "name": "Mo & Krill",
+    "health": 880,
+    "stamina": 3,
+    "color": "#C58428",
+    "weaponId": "citadel_weapon_digger_set",
+    "abilities": [
+      {
+        "slot": 0,
+        "id": 1454278799,
+        "name": "Scorn",
+        "params": {
+          "AbilityCooldown": 13.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.2,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Radius": 9.0,
+          "Damage": 45.0,
+          "TickRate": 0.1,
+          "DebuffDuration": 0.0
+        },
+        "tiers": [
+          {
+            "Damage": 30.0
+          },
+          {
+            "AbilityCooldown": -5.0,
+            "Radius": 1.0
+          },
+          {
+            "DebuffDuration": 16.0
+          }
+        ],
+        "scaling": {
+          "Damage": 0.675
+        }
+      },
+      {
+        "slot": 1,
+        "id": 2406758797,
+        "name": "Burrow",
+        "params": {
+          "AbilityCooldown": 40.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 1.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "DPS": 65.0,
+          "Radius": 5.5,
+          "TickRate": 0.1,
+          "Damage": 0.0
+        },
+        "tiers": [
+          {
+            "DPS": 45.0
+          },
+          {
+            "Radius": 2.0
+          },
+          {
+            "AbilityCooldown": -20.0
+          }
+        ],
+        "scaling": {
+          "DPS": 1.339
+        }
+      },
+      {
+        "slot": 2,
+        "id": 1914797280,
+        "name": "Sand Blast",
+        "params": {
+          "AbilityCooldown": 40.0,
+          "AbilityDuration": 2.5,
+          "AbilityCastRange": 25.0,
+          "AbilityCastDelay": 0.15,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Damage": 35.0
+        },
+        "tiers": [
+          {
+            "Damage": 45.0,
+            "AbilityCastRange": 5.0
+          },
+          {},
+          {
+            "AbilityCooldown": -25.0,
+            "AbilityDuration": 1.5
+          }
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 3,
+        "id": 1917840730,
+        "name": "Combo",
+        "params": {
+          "AbilityCooldown": 150.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 4.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "DPS": 35.0
+        },
+        "tiers": [
+          {},
+          {
+            "AbilityCooldown": -30.0
+          },
+          {
+            "DPS": 35.0,
+            "scale:DPS": 0.36
+          }
+        ],
+        "scaling": {
+          "DPS": 0.54
+        }
+      }
+    ]
+  },
+  {
+    "id": 19,
+    "slug": "shiv",
+    "class": "hero_shiv",
+    "name": "Shiv",
+    "health": 785,
+    "stamina": 3,
+    "color": "#E52A68",
+    "weaponId": "citadel_weapon_shiv_set",
+    "abilities": [
+      {
+        "slot": 0,
+        "id": 2460791803,
+        "name": "Serrated Knives",
+        "params": {
+          "AbilityCooldown": 16.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityUnitTargetLimit": 1.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityChannelTime": 0.2,
+          "AbilityPostCastDuration": 0.3,
+          "AbilityCharges": 2.0,
+          "AbilityCooldownBetweenCharge": 2.0,
+          "ChannelMoveSpeed": -1.0,
+          "AbilityResourceCost": 0.0,
+          "TechPower": 0.0,
+          "WeaponPower": 0.0,
+          "BleedTickRate": 1.0,
+          "MovementSlow": 28.0,
+          "ImpactDamage": 0.0,
+          "BleedDPSPerStack": 10.0,
+          "BleedDuration": 5.0,
+          "FullRageCurrentHealthDamagePct": 4.0
+        },
+        "tiers": [
+          {
+            "BleedDuration": 2.0
+          },
+          {
+            "AbilityCharges": 2.0
+          },
+          {
+            "BleedDPSPerStack": 12.0
+          }
+        ],
+        "scaling": {
+          "ImpactDamage": 0.0,
+          "BleedDPSPerStack": 0.13,
+          "FullRageCurrentHealthDamagePct": 0.015
+        }
+      },
+      {
+        "slot": 1,
+        "id": 1458044103,
+        "name": "Slice and Dice",
+        "params": {
+          "AbilityCooldown": 16.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityUnitTargetLimit": 1.0,
+          "AbilityCastDelay": 0.25,
+          "AbilityChannelTime": 0.0,
+          "AbilityPostCastDuration": 0.2,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "ChannelMoveSpeed": -1.0,
+          "AbilityResourceCost": 0.0,
+          "TechPower": 0.0,
+          "WeaponPower": 0.0,
+          "TechCleaveExpireTime": 0.35,
+          "DashAngleThreshold": 89.0,
+          "DashSpeed": 2400.0,
+          "DashRange": 12.0,
+          "DashRadius": 2.5,
+          "ImpactDamage": 75.0,
+          "MoveSpeedPenaltyMaxSpeed": 200.0,
+          "MoveSpeedPenaltyDuration": 0.0,
+          "CameraDistance": 250.0,
+          "SideMoveSpeedReduction": -100.0,
+          "TurnRateMax": 0.0,
+          "CooldownReductionOnHit": 0.0,
+          "CooldownReductionOnHitNonHero": 0.0,
+          "MaxCooldownReductionsFromHits": 0.0,
+          "TechArmorDamageReduction": -6.0,
+          "DebuffDuration": 14.0
+        },
+        "tiers": [
+          {
+            "AbilityCooldown": -6.0
+          },
+          {
+            "ImpactDamage": 50.0,
+            "DashRange": 2.0
+          },
+          {
+            "TechArmorDamageReduction": -4.0,
+            "CooldownReductionOnHit": 2.0,
+            "CooldownReductionOnHitNonHero": 1.0,
+            "MaxCooldownReductionsFromHits": 8.0
+          }
+        ],
+        "scaling": {
+          "ImpactDamage": 1.2
+        }
+      },
+      {
+        "slot": 2,
+        "id": 1537272748,
+        "name": "Bloodletting",
+        "params": {
+          "AbilityCooldown": 25.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityUnitTargetLimit": 1.0,
+          "AbilityCastDelay": 0.25,
+          "AbilityChannelTime": 0.0,
+          "AbilityPostCastDuration": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "ChannelMoveSpeed": -1.0,
+          "AbilityResourceCost": 0.0,
+          "TechPower": 0.0,
+          "WeaponPower": 0.0,
+          "DamagePctDeferred": 25.0,
+          "DeferredDamageDuration": 6.0,
+          "DeferClearPct": 30.0,
+          "DamagePctDeferredMaxRage": 15.0
+        },
+        "tiers": [
+          {
+            "AbilityCooldown": -15.0
+          },
+          {
+            "DeferClearPct": 40.0
+          },
+          {
+            "DamagePctDeferred": 15.0
+          }
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 3,
+        "id": 1835738020,
+        "name": "Killing Blow",
+        "params": {
+          "AbilityCooldown": 145.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 12.0,
+          "AbilityUnitTargetLimit": 1.0,
+          "AbilityCastDelay": 0.05,
+          "AbilityChannelTime": 0.0,
+          "AbilityPostCastDuration": 0.15,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "ChannelMoveSpeed": -1.0,
+          "AbilityResourceCost": 0.0,
+          "TechPower": 0.0,
+          "WeaponPower": 0.0,
+          "RageDrainRate": 0.25,
+          "RagePerWeaponDamage": 0.0158766,
+          "RagePerSpiritDamage": 0.01452864,
+          "RagePerLightMelee": 1.55664,
+          "RagePerHeavyMelee": 2.85384,
+          "BonusAbilityResource": 10.0,
+          "NonPlayerRageScale": 0.0,
+          "BonusMoveSpeed": 0.0,
+          "BuffDamage": 8.0,
+          "RageDrainDelayDuration": 12.0,
+          "Damage": 200.0,
+          "EnemyHealthPercent": 18.0,
+          "EnemyHealthPercentBuffer": 3.0,
+          "CameraDistance": 400.0,
+          "MoveSpeedToTarget": 30.0,
+          "MinTimeToTarget": 0.5,
+          "SlashRange": 90.0,
+          "RecastWindow": 12.0,
+          "FailedExecuteCooldownPenalty": 30.0
+        },
+        "tiers": [
+          {
+            "BonusMoveSpeed": 2.0,
+            "AbilityCastRange": 6.0
+          },
+          {
+            "BuffDamage": 16.0,
+            "AbilityCooldown": -25.0
+          },
+          {
+            "EnemyHealthPercent": 8.0
+          }
+        ],
+        "scaling": {}
+      }
+    ]
+  },
+  {
+    "id": 20,
+    "slug": "ivy",
+    "class": "hero_tengu",
+    "name": "Ivy",
+    "health": 715,
+    "stamina": 4,
+    "color": "#9D8CA9",
+    "weaponId": "citadel_weapon_tengu_set",
+    "abilities": [
+      {
+        "slot": 0,
+        "id": 4111222521,
+        "name": "Entangling Thorns",
+        "params": {
+          "AbilityCooldown": 32.0,
+          "AbilityDuration": 4.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.2,
+          "AbilityCharges": 1.0,
+          "AbilityCooldownBetweenCharge": 5.0,
+          "TickRate": 0.25,
+          "Radius": 6.0,
+          "DPS": 40.0
+        },
+        "tiers": [
+          {
+            "AbilityCharges": 1.0
+          },
+          {
+            "Radius": 2.0,
+            "scale:DPS": 0.5
+          },
+          {}
+        ],
+        "scaling": {
+          "DPS": 0.55
+        }
+      },
+      {
+        "slot": 1,
+        "id": 1531378655,
+        "name": "Kudzu Connection",
+        "params": {
+          "AbilityCooldown": 37.0,
+          "AbilityDuration": 12.0,
+          "AbilityCastRange": 16.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "TickRate": 0.1
+        },
+        "tiers": [
+          {},
+          {},
+          {
+            "AbilityDuration": -13.0,
+            "AbilityCooldown": -37.0
+          }
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 2,
+        "id": 3642273386,
+        "name": "Stone Form",
+        "params": {
+          "AbilityCooldown": 40.0,
+          "AbilityDuration": 3.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.25,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Damage": 75.0,
+          "StunDuration": 0.75,
+          "Radius": 5.75
+        },
+        "tiers": [
+          {},
+          {
+            "StunDuration": 0.75
+          },
+          {
+            "AbilityCooldown": -25.0,
+            "scale:Damage": 1.2
+          }
+        ],
+        "scaling": {
+          "Damage": 0.6
+        }
+      },
+      {
+        "slot": 3,
+        "id": 1247583368,
+        "name": "Air Drop",
+        "params": {
+          "AbilityCooldown": 100.0,
+          "AbilityDuration": 21.0,
+          "AbilityCastRange": 22.0,
+          "AbilityCastDelay": 0.1,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "DebuffDuration": 0.0
+        },
+        "tiers": [
+          {
+            "DebuffDuration": 3.0
+          },
+          {},
+          {}
+        ],
+        "scaling": {}
+      }
+    ]
+  },
+  {
+    "id": 25,
+    "slug": "warden",
+    "class": "hero_warden",
+    "name": "Warden",
+    "health": 765,
+    "stamina": 3,
+    "color": "#4D68A3",
+    "weaponId": "citadel_weapon_warden_set",
+    "abilities": [
+      {
+        "slot": 0,
+        "id": 2656490109,
+        "name": "Alchemical Flask",
+        "params": {
+          "AbilityCooldown": 12.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.1,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Radius": 5.5,
+          "Damage": 60.0,
+          "DebuffDuration": 7.0
+        },
+        "tiers": [
+          {},
+          {
+            "Damage": 35.0
+          },
+          {
+            "AbilityCooldown": -7.0,
+            "Radius": 2.0
+          }
+        ],
+        "scaling": {
+          "Damage": 0.63
+        }
+      },
+      {
+        "slot": 1,
+        "id": 2751689917,
+        "name": "Willpower",
+        "params": {
+          "AbilityCooldown": 40.0,
+          "AbilityDuration": 5.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0
+        },
+        "tiers": [
+          {},
+          {
+            "AbilityCooldown": -24.0,
+            "AbilityDuration": 2.0
+          },
+          {}
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 2,
+        "id": 1656913918,
+        "name": "Binding Word",
+        "params": {
+          "AbilityCooldown": 34.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 15.0,
+          "AbilityCastDelay": 0.15,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Damage": 110.0
+        },
+        "tiers": [
+          {},
+          {},
+          {
+            "AbilityCooldown": -14.0
+          }
+        ],
+        "scaling": {
+          "Damage": 2.437344
+        }
+      },
+      {
+        "slot": 3,
+        "id": 2702908623,
+        "name": "Last Stand",
+        "params": {
+          "AbilityCooldown": 180.0,
+          "AbilityDuration": 6.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 2.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Radius": 11.0
+        },
+        "tiers": [
+          {
+            "Radius": 4.0
+          },
+          {
+            "AbilityCooldown": -40.0
+          },
+          {
+            "AbilityDuration": 4.0
+          }
+        ],
+        "scaling": {}
+      }
+    ]
+  },
+  {
+    "id": 27,
+    "slug": "yamato",
+    "class": "hero_yamato",
+    "name": "Yamato",
+    "health": 695,
+    "stamina": 3,
+    "color": "#625789",
+    "weaponId": "citadel_weapon_yamato_set",
+    "abilities": [
+      {
+        "slot": 0,
+        "id": 3255651252,
+        "name": "Power Slash",
+        "params": {
+          "AbilityCooldown": 12.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 1.4,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0
+        },
+        "tiers": [
+          {},
+          {
+            "AbilityCooldown": -4.0
+          },
+          {}
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 1,
+        "id": 2566573207,
+        "name": "Flying Slash",
+        "params": {
+          "AbilityCooldown": 36.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 23.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": 5.0,
+          "Damage": 0.0
+        },
+        "tiers": [
+          {
+            "AbilityCooldown": -18.0
+          },
+          {},
+          {
+            "AbilityCastRange": 8.0,
+            "AbilityCharges": 2.0
+          }
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 2,
+        "id": 2366960452,
+        "name": "Crimson Slash",
+        "params": {
+          "AbilityCooldown": 16.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.3,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Damage": 55.0,
+          "Radius": 13.0,
+          "DebuffDuration": 4.0
+        },
+        "tiers": [
+          {},
+          {},
+          {
+            "AbilityCooldown": -10.0,
+            "scale:Damage": 0.6
+          }
+        ],
+        "scaling": {
+          "Damage": 0.37
+        }
+      },
+      {
+        "slot": 3,
+        "id": 3319782965,
+        "name": "Shadow Transformation",
+        "params": {
+          "AbilityCooldown": 160.0,
+          "AbilityDuration": 5.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0
+        },
+        "tiers": [
+          {},
+          {
+            "AbilityCooldown": -30.0
+          },
+          {
+            "AbilityDuration": 3.0
+          }
+        ],
+        "scaling": {}
+      }
+    ]
+  },
+  {
+    "id": 31,
+    "slug": "lash",
+    "class": "hero_lash",
+    "name": "Lash",
+    "health": 740,
+    "stamina": 3,
+    "color": "#4174BB",
+    "weaponId": "citadel_weapon_lash_set",
+    "abilities": [
+      {
+        "slot": 0,
+        "id": 3561817145,
+        "name": "Ground Strike",
+        "params": {
+          "AbilityCooldown": 18.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.15,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Radius": 10.0
+        },
+        "tiers": [
+          {
+            "AbilityCooldown": -10.0
+          },
+          {},
+          {}
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 1,
+        "id": 2670099061,
+        "name": "Grapple",
+        "params": {
+          "AbilityCooldown": 35.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 30.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityCharges": 1.0,
+          "AbilityCooldownBetweenCharge": 2.0
+        },
+        "tiers": [
+          {
+            "AbilityCooldown": -17.0
+          },
+          {
+            "AbilityCastRange": 20.0
+          },
+          {
+            "AbilityCharges": 1.0
+          }
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 2,
+        "id": 519124136,
+        "name": "Flog",
+        "params": {
+          "AbilityCooldown": 26.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 20.0,
+          "AbilityCastDelay": 0.15,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Damage": 65.0
+        },
+        "tiers": [
+          {},
+          {
+            "AbilityCooldown": -16.0
+          },
+          {
+            "Damage": 80.0
+          }
+        ],
+        "scaling": {
+          "Damage": 0.85
+        }
+      },
+      {
+        "slot": 3,
+        "id": 397010810,
+        "name": "Death Slam",
+        "params": {
+          "AbilityCooldown": 170.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 20.0,
+          "AbilityCastDelay": 0.3,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "ImpactDamage": 105.0,
+          "StunDuration": 0.0
+        },
+        "tiers": [
+          {},
+          {
+            "AbilityCooldown": -35.0
+          },
+          {
+            "StunDuration": 1.2,
+            "AbilityCastRange": 6.0
+          }
+        ],
+        "scaling": {
+          "ImpactDamage": 0.974938
+        }
+      }
+    ]
+  },
+  {
+    "id": 35,
+    "slug": "viscous",
+    "class": "hero_viscous",
+    "name": "Viscous",
+    "health": 740,
+    "stamina": 3,
+    "color": "#319826",
+    "weaponId": "citadel_weapon_viscous_set",
+    "abilities": [
+      {
+        "slot": 0,
+        "id": 3247040238,
+        "name": "Splatter",
+        "params": {
+          "AbilityCooldown": 26.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.001,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Damage": 55.0,
+          "Radius": 5.0
+        },
+        "tiers": [
+          {
+            "Damage": 45.0,
+            "Radius": 1.5
+          },
+          {
+            "AbilityCooldown": -14.0
+          },
+          {
+            "scale:Damage": 0.9
+          }
+        ],
+        "scaling": {
+          "Damage": 0.7
+        }
+      },
+      {
+        "slot": 1,
+        "id": 3788152387,
+        "name": "The Cube",
+        "params": {
+          "AbilityCooldown": 42.0,
+          "AbilityDuration": 3.0,
+          "AbilityCastRange": 20.0,
+          "AbilityCastDelay": 0.1,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0
+        },
+        "tiers": [
+          {},
+          {
+            "AbilityDuration": 1.0
+          },
+          {
+            "AbilityCooldown": -20.0
+          }
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 2,
+        "id": 1020817390,
+        "name": "Puddle Punch",
+        "params": {
+          "AbilityCooldown": 24.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 40.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityCharges": 1.0,
+          "AbilityCooldownBetweenCharge": 1.7,
+          "Damage": 20.0,
+          "Radius": 4.0
+        },
+        "tiers": [
+          {
+            "AbilityCharges": 1.0,
+            "Damage": 20.0
+          },
+          {
+            "Radius": 1.5
+          },
+          {
+            "AbilityCooldown": -14.0,
+            "Damage": -40.0
+          }
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 3,
+        "id": 4206531918,
+        "name": "Goo Ball",
+        "params": {
+          "AbilityCooldown": 150.0,
+          "AbilityDuration": 11.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.55,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Damage": 110.0,
+          "TickRate": 0.25,
+          "StunDuration": 0.5
+        },
+        "tiers": [
+          {
+            "AbilityCooldown": -25.0
+          },
+          {
+            "Damage": 70.0
+          },
+          {
+            "AbilityDuration": 7.0,
+            "StunDuration": 0.3,
+            "scale:Damage": 0.2
+          }
+        ],
+        "scaling": {
+          "Damage": 1.0
+        }
+      }
+    ]
+  },
+  {
+    "id": 50,
+    "slug": "pocket",
+    "class": "hero_synth",
+    "name": "Pocket",
+    "health": 740,
+    "stamina": 3,
+    "color": "#858617",
+    "weaponId": "citadel_weapon_synth_set",
+    "abilities": [
+      {
+        "slot": 0,
+        "id": 938149308,
+        "name": "Barrage",
+        "params": {
+          "AbilityCooldown": 32.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.3,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Radius": 4.5
+        },
+        "tiers": [
+          {},
+          {
+            "AbilityCooldown": -16.0
+          },
+          {
+            "Radius": 3.0
+          }
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 1,
+        "id": 1976701714,
+        "name": "Flying Cloak",
+        "params": {
+          "AbilityCooldown": 26.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.2,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Radius": 5.0,
+          "Damage": 60.0,
+          "TickRate": 0.1
+        },
+        "tiers": [
+          {
+            "Damage": 70.0
+          },
+          {},
+          {
+            "AbilityCooldown": -10.0
+          }
+        ],
+        "scaling": {
+          "Damage": 1.3
+        }
+      },
+      {
+        "slot": 2,
+        "id": 3747867012,
+        "name": "Enchanter's Satchel",
+        "params": {
+          "AbilityCooldown": 17.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.15,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Radius": 12.0,
+          "Damage": 65.0,
+          "DebuffDuration": 0.0
+        },
+        "tiers": [
+          {
+            "AbilityCooldown": -5.0
+          },
+          {
+            "Damage": 90.0
+          },
+          {
+            "DebuffDuration": 4.0,
+            "Radius": 4.0
+          }
+        ],
+        "scaling": {
+          "Damage": 1.1
+        }
+      },
+      {
+        "slot": 3,
+        "id": 2954330093,
+        "name": "Affliction",
+        "params": {
+          "AbilityCooldown": 170.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.6,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Radius": 9.0,
+          "DPS": 32.0,
+          "DebuffDuration": 10.0
+        },
+        "tiers": [
+          {
+            "AbilityCooldown": -35.0
+          },
+          {
+            "DebuffDuration": 3.0,
+            "Radius": 4.0
+          },
+          {
+            "DPS": 13.0
+          }
+        ],
+        "scaling": {
+          "DPS": 0.21
+        }
+      }
+    ]
+  },
+  {
+    "id": 52,
+    "slug": "mirage",
+    "class": "hero_mirage",
+    "name": "Mirage",
+    "health": 695,
+    "stamina": 3,
+    "color": "#6A2E68",
+    "weaponId": "citadel_weapon_mirage_set",
+    "abilities": [
+      {
+        "slot": 0,
+        "id": 3733594387,
+        "name": "Fire Scarabs",
+        "params": {
+          "AbilityCooldown": 35.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.05,
+          "AbilityCharges": 2.0,
+          "AbilityCooldownBetweenCharge": 1.0,
+          "DPS": 8.0
+        },
+        "tiers": [
+          {
+            "DPS": 7.0
+          },
+          {
+            "AbilityCharges": 1.0
+          },
+          {
+            "scale:DPS": 0.13
+          }
+        ],
+        "scaling": {
+          "DPS": 0.1
+        }
+      },
+      {
+        "slot": 1,
+        "id": 1336069669,
+        "name": "Dust Devil",
+        "params": {
+          "AbilityCooldown": 36.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 20.0,
+          "AbilityCastDelay": 0.1,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Radius": 4.0,
+          "Damage": 65.0,
+          "TickRate": 0.25
+        },
+        "tiers": [
+          {
+            "Damage": 60.0
+          },
+          {
+            "AbilityCooldown": -12.0
+          },
+          {
+            "scale:Damage": 0.6
+          }
+        ],
+        "scaling": {
+          "Damage": 0.3
+        }
+      },
+      {
+        "slot": 2,
+        "id": 2221949202,
+        "name": "Djinn's Mark",
+        "params": {
+          "AbilityCooldown": 2.75,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "StunDuration": 0.0
+        },
+        "tiers": [
+          {},
+          {},
+          {
+            "AbilityCooldown": -0.75,
+            "StunDuration": 0.5
+          }
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 3,
+        "id": 2604653402,
+        "name": "Traveler",
+        "params": {
+          "AbilityCooldown": 140.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0
+        },
+        "tiers": [
+          {},
+          {
+            "AbilityCooldown": -65.0
+          },
+          {}
+        ],
+        "scaling": {}
+      }
+    ]
+  },
+  {
+    "id": 58,
+    "slug": "vyper",
+    "class": "hero_viper",
+    "name": "Vyper",
+    "health": 740,
+    "stamina": 4,
+    "color": "#A7AD00",
+    "weaponId": "citadel_weapon_viper_set",
+    "abilities": [
+      {
+        "slot": 0,
+        "id": 645773760,
+        "name": "Screwjab Dagger",
+        "params": {
+          "AbilityCooldown": 10.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.2,
+          "AbilityCharges": 2.0,
+          "AbilityCooldownBetweenCharge": 4.0,
+          "Damage": 50.0
+        },
+        "tiers": [
+          {
+            "AbilityCharges": 1.0
+          },
+          {},
+          {
+            "AbilityCooldownBetweenCharge": -2.0
+          }
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 1,
+        "id": 3428732129,
+        "name": "Lethal Venom",
+        "params": {
+          "AbilityCooldown": 28.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 10.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0
+        },
+        "tiers": [
+          {},
+          {
+            "AbilityCooldown": -12.0
+          },
+          {}
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 2,
+        "id": 1469918191,
+        "name": "Slither",
+        "params": {
+          "AbilityCooldown": 0.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0
+        },
+        "tiers": [
+          {},
+          {},
+          {
+            "AbilityCooldown": 8.0
+          }
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 3,
+        "id": 1594727071,
+        "name": "Petrifying Bola",
+        "params": {
+          "AbilityCooldown": 115.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.1,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Damage": 50.0,
+          "Radius": 12.0
+        },
+        "tiers": [
+          {},
+          {
+            "AbilityCooldown": -20.0
+          },
+          {}
+        ],
+        "scaling": {}
+      }
+    ]
+  },
+  {
+    "id": 60,
+    "slug": "sinclair",
+    "class": "hero_magician",
+    "name": "Sinclair",
+    "health": 695,
+    "stamina": 3,
+    "color": "#6B6B6B",
+    "weaponId": "citadel_weapon_magician_set",
+    "abilities": [
+      {
+        "slot": 0,
+        "id": 3156905386,
+        "name": "Vexing Bolt",
+        "params": {
+          "AbilityCooldown": 24.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 500.0,
+          "AbilityCharges": 1.0,
+          "AbilityCooldownBetweenCharge": 3.0,
+          "Radius": 3.25,
+          "DebuffDuration": 0.0
+        },
+        "tiers": [
+          {
+            "DebuffDuration": 5.0
+          },
+          {
+            "AbilityCooldown": -13.0
+          },
+          {}
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 1,
+        "id": 12456023,
+        "name": "Spectral Assistant",
+        "params": {
+          "AbilityCooldown": 40.0,
+          "AbilityDuration": 6.0,
+          "AbilityCastRange": 15.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Damage": 15.0
+        },
+        "tiers": [
+          {
+            "AbilityCooldown": -10.0
+          },
+          {
+            "AbilityDuration": 7.0,
+            "AbilityCastRange": 5.0
+          },
+          {
+            "Damage": 12.599999
+          }
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 2,
+        "id": 2142213586,
+        "name": "Rabbit Hex",
+        "params": {
+          "AbilityCooldown": 26.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 24.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Radius": 6.0,
+          "Damage": 0.0
+        },
+        "tiers": [
+          {
+            "AbilityCooldown": -10.0
+          },
+          {},
+          {
+            "Radius": 2.0
+          }
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 3,
+        "id": 191022746,
+        "name": "Audience Participation",
+        "params": {
+          "AbilityCooldown": 85.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 20.0,
+          "AbilityCastDelay": 0.15,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0
+        },
+        "tiers": [
+          {},
+          {},
+          {}
+        ],
+        "scaling": {}
+      }
+    ]
+  },
+  {
+    "id": 63,
+    "slug": "mina",
+    "class": "hero_vampirebat",
+    "name": "Mina",
+    "health": 630,
+    "stamina": 2,
+    "color": "#A9171E",
+    "weaponId": "citadel_weapon_vampirebat_set",
+    "abilities": [
+      {
+        "slot": 0,
+        "id": 193508101,
+        "name": "Rake",
+        "params": {
+          "AbilityCooldown": 16.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 10.0,
+          "AbilityCastDelay": 0.1,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Damage": 60.0,
+          "DebuffDuration": 0.0
+        },
+        "tiers": [
+          {
+            "Damage": 60.0
+          },
+          {
+            "AbilityCooldown": -8.0
+          },
+          {}
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 1,
+        "id": 2398133749,
+        "name": "Sanguine Retreat",
+        "params": {
+          "AbilityCooldown": 32.0,
+          "AbilityDuration": 0.65,
+          "AbilityCastRange": 9.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0
+        },
+        "tiers": [
+          {},
+          {
+            "AbilityCooldown": -10.0
+          },
+          {
+            "AbilityCastRange": 3.0
+          }
+        ],
+        "scaling": {
+          "AbilityCastRange": 0.02
+        }
+      },
+      {
+        "slot": 2,
+        "id": 1233782561,
+        "name": "Love Bites",
+        "params": {
+          "AbilityCooldown": 0.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0
+        },
+        "tiers": [
+          {},
+          {},
+          {}
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 3,
+        "id": 3379486147,
+        "name": "Nox Nostra",
+        "params": {
+          "AbilityCooldown": 150.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 40.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Damage": 4.6,
+          "DebuffDuration": 1.25
+        },
+        "tiers": [
+          {
+            "Damage": 1.9
+          },
+          {
+            "AbilityCooldown": -45.0
+          },
+          {}
+        ],
+        "scaling": {}
+      }
+    ]
+  },
+  {
+    "id": 64,
+    "slug": "drifter",
+    "class": "hero_drifter",
+    "name": "Drifter",
+    "health": 715,
+    "stamina": 3,
+    "color": "#9D2C2B",
+    "weaponId": "citadel_weapon_drifter_set",
+    "abilities": [
+      {
+        "slot": 0,
+        "id": 3120550633,
+        "name": "Rend",
+        "params": {
+          "AbilityCooldown": 16.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 16.0,
+          "AbilityUnitTargetLimit": 30.0,
+          "AbilityCastDelay": 0.4,
+          "AbilityChannelTime": 0.0,
+          "AbilityPostCastDuration": 0.4,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "ChannelMoveSpeed": 1.3,
+          "AbilityResourceCost": 0.0,
+          "TechPower": 0.0,
+          "WeaponPower": 0.0,
+          "RangeForBonusDamage": 8.0,
+          "TargetingConeAngle": 50.0,
+          "ExtraSweepConeAngle": 60.0,
+          "ExtraSweepRange": 3.0,
+          "ExtraSweepOffsetBehindCaster": 80.0,
+          "SelfDamagePct": 0.0,
+          "Damage": 0.0,
+          "DamageHeavyMelee": 0.0,
+          "BonusDamage": 40.0,
+          "BulletLifestealPercentHero": 0.0,
+          "LifestealDuration": 0.0,
+          "DebuffDuration": 0.0,
+          "FallSpeedMax": 1.0,
+          "AirSpeedMax": 70.0,
+          "UseHeavyMelee": 0.0
+        },
+        "tiers": [
+          {
+            "BonusDamage": 40.0
+          },
+          {
+            "AbilityCooldown": -8.0
+          },
+          {
+            "DebuffDuration": 2.0,
+            "UseHeavyMelee": 1.0
+          }
+        ],
+        "scaling": {
+          "BonusDamage": 1.4
+        }
+      },
+      {
+        "slot": 1,
+        "id": 1264175662,
+        "name": "Stalker's Mark",
+        "params": {
+          "AbilityCooldown": 26.0,
+          "AbilityDuration": 5.0,
+          "AbilityCastRange": 0.0,
+          "AbilityUnitTargetLimit": 1.0,
+          "AbilityCastDelay": 0.15,
+          "AbilityChannelTime": 0.0,
+          "AbilityPostCastDuration": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "ChannelMoveSpeed": -1.0,
+          "AbilityResourceCost": 0.0,
+          "TechPower": 0.0,
+          "WeaponPower": 0.0,
+          "DotHealthPercent": 2.0,
+          "TickRate": 0.5,
+          "SlowPercent": 0.0,
+          "SlowDuration": 0.0,
+          "TeleportDamage": 0.0,
+          "BonusFireRate": 0.0,
+          "BuffDuration": 0.0,
+          "TeleportBackOffsetFromTarget": 135.0,
+          "TeleportHeightOffsetFromTarget": 0.0,
+          "FloatDuration": 0.0,
+          "FallSpeedMax": 0.3,
+          "AirDrag": 3.0,
+          "VerticalDrag": 1.0,
+          "BulletResistReduction": 0.0,
+          "HealAmpReceivePenaltyPercent": 0.0,
+          "HealAmpRegenPenaltyPercent": 0.0
+        },
+        "tiers": [
+          {
+            "BulletResistReduction": -8.0
+          },
+          {
+            "AbilityDuration": 3.0,
+            "AbilityCooldown": -10.0
+          },
+          {
+            "DotHealthPercent": 1.5,
+            "HealAmpReceivePenaltyPercent": -40.0,
+            "HealAmpRegenPenaltyPercent": -40.0
+          }
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 2,
+        "id": 1033019133,
+        "name": "Bloodscent",
+        "params": {
+          "AbilityCooldown": 0.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 80.0,
+          "AbilityUnitTargetLimit": 1.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityChannelTime": 0.0,
+          "AbilityPostCastDuration": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "ChannelMoveSpeed": -1.0,
+          "AbilityResourceCost": 0.0,
+          "TechPower": 0.0,
+          "WeaponPower": 0.0,
+          "IsolationRange": 20.0,
+          "AmpDamagePercent": 15.0,
+          "LowHealthThreshold": 30.0,
+          "HealOnKillPct": 0.0,
+          "InvisDuration": 0.0,
+          "InvisFadeToDuration": 0.3,
+          "SpottedRadius": 15.0,
+          "RevealOnSpottedDuration": 1.5,
+          "RevealOnDamageDuration": 0.25,
+          "InvisMoveSpeedMod": 0.0,
+          "DelayBeforeInvisStarts": 0.6,
+          "CooldownReductionOnKill": 0.0,
+          "StaminaToRestore": 0.0,
+          "TrailDuration": 10.0,
+          "MaxTrailTargets": 2.0,
+          "TargetLingerDuration": 3.0,
+          "TickRate": 1.0,
+          "KillDuration": 300.0,
+          "BonusMoveSpeed": 0.0,
+          "WeaponDmgPerIsolationKill": 3.0,
+          "IsolationAssistPercentValue": 100.0
+        },
+        "tiers": [
+          {
+            "BonusMoveSpeed": 3.0
+          },
+          {
+            "HealOnKillPct": 24.0,
+            "StaminaToRestore": 2.0
+          },
+          {
+            "AmpDamagePercent": 12.0
+          }
+        ],
+        "scaling": {
+          "InvisDuration": 0.0
+        }
+      },
+      {
+        "slot": 3,
+        "id": 1168182161,
+        "name": "Eternal Night",
+        "params": {
+          "AbilityCooldown": 145.0,
+          "AbilityDuration": 6.5,
+          "AbilityCastRange": 100.0,
+          "AbilityUnitTargetLimit": 1.0,
+          "AbilityCastDelay": 1.0,
+          "AbilityChannelTime": 0.0,
+          "AbilityPostCastDuration": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "ChannelMoveSpeed": 1.3,
+          "AbilityResourceCost": 0.0,
+          "TechPower": 0.0,
+          "WeaponPower": 0.0,
+          "SmallVisionDistance": 15.0,
+          "DrifterNearbyRangeCheck": 40.0,
+          "DarkFactor": 1.0,
+          "PostProcessFadeInTime": 0.2,
+          "PostProcessFadeOutTime": 1.0,
+          "MinProjectileSpeed": 3000.0,
+          "MaxProjectileSpeed": 3000.0,
+          "DistanceForMaxProjSpeed": 200.0,
+          "BonusSprintSpeed": 2.0,
+          "BonusSprintAcceleration": 12.0,
+          "BonusFireRate": 0.0,
+          "RevealDuration": 3.0,
+          "MaxTargets": 2.0,
+          "AuraLingerDuration": 0.001
+        },
+        "tiers": [
+          {
+            "BonusSprintSpeed": 10.0
+          },
+          {
+            "AbilityCooldown": -40.0
+          },
+          {
+            "AbilityDuration": 2.75,
+            "MaxTargets": 1.0
+          }
+        ],
+        "scaling": {
+          "BonusFireRate": 0.0
+        }
+      }
+    ]
+  },
+  {
+    "id": 65,
+    "slug": "venator",
+    "class": "hero_priest",
+    "name": "Venator",
+    "health": 775,
+    "stamina": 3,
+    "color": "#BD3599",
+    "weaponId": "citadel_weapon_priest_set",
+    "abilities": [
+      {
+        "slot": 0,
+        "id": 911307831,
+        "name": "Consecrating Grenade",
+        "params": {
+          "AbilityCooldown": 25.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.03,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": 3.0,
+          "Radius": 4.5,
+          "Damage": 35.0,
+          "DPS": 10.0,
+          "TickRate": 0.2
+        },
+        "tiers": [
+          {
+            "AbilityCooldown": -5.0
+          },
+          {
+            "Radius": 1.5
+          },
+          {
+            "AbilityCharges": 1.0
+          }
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 1,
+        "id": 1764146857,
+        "name": "Gutshot",
+        "params": {
+          "AbilityCooldown": 20.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 10.0,
+          "AbilityCastDelay": 0.25,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Damage": 60.0,
+          "StunDuration": 0.6,
+          "DebuffDuration": 0.0
+        },
+        "tiers": [
+          {
+            "Damage": 25.0
+          },
+          {
+            "AbilityCooldown": -10.0,
+            "StunDuration": 0.4
+          },
+          {}
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 2,
+        "id": 11154161,
+        "name": "Hex-Lined Snap Trap",
+        "params": {
+          "AbilityCooldown": 28.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.2,
+          "AbilityCharges": 2.0,
+          "AbilityCooldownBetweenCharge": 8.0,
+          "Radius": 2.0,
+          "Damage": 80.0,
+          "TickRate": 0.1
+        },
+        "tiers": [
+          {
+            "AbilityCooldown": -11.0
+          },
+          {},
+          {
+            "AbilityCharges": 1.0
+          }
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 3,
+        "id": 2918874166,
+        "name": "Ira Domini",
+        "params": {
+          "AbilityCooldown": 160.0,
+          "AbilityDuration": 15.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.3,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Damage": 120.0
+        },
+        "tiers": [
+          {},
+          {
+            "AbilityCooldown": -15.0
+          },
+          {}
+        ],
+        "scaling": {}
+      }
+    ]
+  },
+  {
+    "id": 66,
+    "slug": "victor",
+    "class": "hero_frank",
+    "name": "Victor",
+    "health": 760,
+    "stamina": 3,
+    "color": "#658B6F",
+    "weaponId": "citadel_weapon_frank_set2",
+    "abilities": [
+      {
+        "slot": 0,
+        "id": 2043074967,
+        "name": "Pain Battery",
+        "params": {
+          "AbilityCooldown": 2.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 28.0,
+          "AbilityCastDelay": 0.35,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Damage": 100.0
+        },
+        "tiers": [
+          {},
+          {
+            "Damage": 50.0
+          },
+          {
+            "scale:Damage": 0.6
+          }
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 1,
+        "id": 3727084744,
+        "name": "Jumpstart",
+        "params": {
+          "AbilityCooldown": 30.0,
+          "AbilityDuration": 4.5,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityCharges": 1.0,
+          "AbilityCooldownBetweenCharge": 8.0
+        },
+        "tiers": [
+          {},
+          {
+            "AbilityCooldown": -8.0
+          },
+          {
+            "AbilityCharges": 1.0
+          }
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 2,
+        "id": 1472593493,
+        "name": "Aura of Suffering",
+        "params": {
+          "AbilityCooldown": 2.0,
+          "AbilityDuration": 8.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Radius": 8.0,
+          "TickRate": 0.25,
+          "DebuffDuration": 0.5,
+          "Damage": 0.0
+        },
+        "tiers": [
+          {
+            "DebuffDuration": 0.5
+          },
+          {},
+          {
+            "Radius": 1.0
+          }
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 3,
+        "id": 3493884851,
+        "name": "Shocking Reanimation",
+        "params": {
+          "AbilityCooldown": 240.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Damage": 200.0,
+          "DebuffDuration": 0.0,
+          "Radius": 18.0,
+          "StunDuration": 1.5
+        },
+        "tiers": [
+          {},
+          {},
+          {
+            "Damage": 175.0,
+            "StunDuration": 1.5,
+            "AbilityCooldown": -95.0
+          }
+        ],
+        "scaling": {}
+      }
+    ]
+  },
+  {
+    "id": 67,
+    "slug": "paige",
+    "class": "hero_bookworm",
+    "name": "Paige",
+    "health": 650,
+    "stamina": 3,
+    "color": "#258F63",
+    "weaponId": "citadel_weapon_bookworm_set2",
+    "abilities": [
+      {
+        "slot": 0,
+        "id": 604448162,
+        "name": "Bookwyrm",
+        "params": {
+          "AbilityCooldown": 33.0,
+          "AbilityDuration": 5.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.1,
+          "AbilityCharges": 1.0,
+          "AbilityCooldownBetweenCharge": 7.0,
+          "DPS": 30.0,
+          "TickRate": 0.3,
+          "DebuffDuration": 1.5,
+          "Damage": 60.0,
+          "Radius": 4.0
+        },
+        "tiers": [
+          {
+            "AbilityCooldown": -12.0
+          },
+          {
+            "Radius": 1.0,
+            "AbilityCharges": 1.0
+          },
+          {
+            "Damage": 100.0,
+            "DPS": 30.0
+          }
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 1,
+        "id": 3553292912,
+        "name": "Plot Armor",
+        "params": {
+          "AbilityCooldown": 28.0,
+          "AbilityDuration": 5.0,
+          "AbilityCastRange": 35.0,
+          "AbilityCastDelay": 0.1,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Damage": 0.0,
+          "DebuffDuration": 0.0
+        },
+        "tiers": [
+          {},
+          {
+            "AbilityDuration": 2.0
+          },
+          {}
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 2,
+        "id": 3054993162,
+        "name": "Captivating Read",
+        "params": {
+          "AbilityCooldown": 30.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 30.0,
+          "AbilityCastDelay": 0.15,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Damage": 90.0,
+          "Radius": 7.5,
+          "DebuffDuration": 0.0
+        },
+        "tiers": [
+          {
+            "AbilityCooldown": -14.0
+          },
+          {},
+          {
+            "DebuffDuration": 6.0,
+            "Radius": 2.0
+          }
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 3,
+        "id": 1841901343,
+        "name": "Rallying Charge",
+        "params": {
+          "AbilityCooldown": 210.0,
+          "AbilityDuration": 13.0,
+          "AbilityCastRange": 600.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Damage": 125.0,
+          "DebuffDuration": 0.0,
+          "StunDuration": 1.0,
+          "HealAmount": 125.0
+        },
+        "tiers": [
+          {
+            "HealAmount": 150.0
+          },
+          {
+            "AbilityCooldown": -45.0
+          },
+          {
+            "Damage": 160.0,
+            "StunDuration": 0.5
+          }
+        ],
+        "scaling": {}
+      }
+    ]
+  },
+  {
+    "id": 69,
+    "slug": "the_doorman",
+    "class": "hero_doorman",
+    "name": "The Doorman",
+    "health": 715,
+    "stamina": 3,
+    "color": "#B77528",
+    "weaponId": "citadel_weapon_doorman_set",
+    "abilities": [
+      {
+        "slot": 0,
+        "id": 103496908,
+        "name": "Call Bell",
+        "params": {
+          "AbilityCooldown": 18.0,
+          "AbilityDuration": 4.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityCharges": 1.0,
+          "AbilityCooldownBetweenCharge": 7.0,
+          "Radius": 5.5,
+          "ImpactDamage": 40.0
+        },
+        "tiers": [
+          {
+            "AbilityCharges": 1.0
+          },
+          {
+            "ImpactDamage": 30.0
+          },
+          {
+            "Radius": 4.5,
+            "scale:ImpactDamage": 0.35
+          }
+        ],
+        "scaling": {
+          "ImpactDamage": 0.7
+        }
+      },
+      {
+        "slot": 1,
+        "id": 109766091,
+        "name": "Doorway",
+        "params": {
+          "AbilityCooldown": 45.0,
+          "AbilityDuration": 15.0,
+          "AbilityCastRange": 50.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0
+        },
+        "tiers": [
+          {
+            "AbilityDuration": 20.0
+          },
+          {},
+          {
+            "AbilityCastRange": 30.0
+          }
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 2,
+        "id": 1719512318,
+        "name": "Luggage Cart",
+        "params": {
+          "AbilityCooldown": 30.0,
+          "AbilityDuration": 6.0,
+          "AbilityCastRange": 20.0,
+          "AbilityCastDelay": 0.25,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "StunDuration": 0.0
+        },
+        "tiers": [
+          {},
+          {
+            "AbilityCastRange": 25.0
+          },
+          {
+            "StunDuration": 1.25
+          }
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 3,
+        "id": 1703045691,
+        "name": "Hotel Guest",
+        "params": {
+          "AbilityCooldown": 140.0,
+          "AbilityDuration": 6.5,
+          "AbilityCastRange": 7.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Damage": 75.0
+        },
+        "tiers": [
+          {
+            "AbilityCooldown": -20.0
+          },
+          {
+            "Damage": 150.0
+          },
+          {}
+        ],
+        "scaling": {}
+      }
+    ]
+  },
+  {
+    "id": 72,
+    "slug": "billy",
+    "class": "hero_punkgoat",
+    "name": "Billy",
+    "health": 775,
+    "stamina": 3,
+    "color": "#D4AD0E",
+    "weaponId": "citadel_weapon_punkgoat_set",
+    "abilities": [
+      {
+        "slot": 0,
+        "id": 1841661392,
+        "name": "Bashdown",
+        "params": {
+          "AbilityCooldown": 35.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 4.0,
+          "AbilityUnitTargetLimit": 1.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityChannelTime": 0.3,
+          "AbilityPostCastDuration": 0.3,
+          "AbilityCharges": 1.0,
+          "AbilityCooldownBetweenCharge": 8.0,
+          "ChannelMoveSpeed": 190.0,
+          "AbilityResourceCost": 0.0,
+          "TechPower": 0.0,
+          "WeaponPower": 0.0,
+          "CameraTurnRateMax": 2000.0,
+          "PlaceDistanceInFrontOfCaster": 6.2,
+          "Damage": 35.0,
+          "MeleeDamage": 0.0,
+          "HeavyMeleeDamage": 0.0,
+          "TossForce": 350.0,
+          "SlowDuration": 0.0,
+          "SlowPercent": 0.0,
+          "ExplodeDelay": 0.5,
+          "FireRateSlowDuration": 0.0,
+          "FireRateSlow": 0.0,
+          "CooldownSpeedPerBlastedPct": 0.0,
+          "CountsAsLightMelee": 1.0,
+          "CountsAsHeavyMelee": 0.0,
+          "TossDuration": 0.4,
+          "PullDownDuration": 0.75,
+          "PullDownRange": 3.0,
+          "WaveThickness": 1.0,
+          "WaveStartRadius": 0.5,
+          "WaveEndRadius": 8.0,
+          "BulletResistReduction": 0.0
+        },
+        "tiers": [
+          {
+            "AbilityCooldown": -10.0
+          },
+          {
+            "AbilityCastRange": 2.0,
+            "AbilityCharges": 1.0
+          },
+          {
+            "CountsAsLightMelee": -1.0,
+            "CountsAsHeavyMelee": 1.0,
+            "HeavyMeleeDamage": 0.0,
+            "MeleeDamage": 0.0,
+            "AbilityCooldownBetweenCharge": -3.0
+          }
+        ],
+        "scaling": {
+          "Damage": 1.1
+        }
+      },
+      {
+        "slot": 1,
+        "id": 1792773251,
+        "name": "Rising Ram",
+        "params": {
+          "AbilityCooldown": 32.0,
+          "AbilityDuration": 0.3,
+          "AbilityCastRange": 0.0,
+          "AbilityUnitTargetLimit": 1.0,
+          "AbilityCastDelay": 0.35,
+          "AbilityChannelTime": 0.0,
+          "AbilityPostCastDuration": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "ChannelMoveSpeed": 0.0,
+          "AbilityResourceCost": 0.0,
+          "TechPower": 0.0,
+          "WeaponPower": 0.0,
+          "ChargeRadius": 2.54,
+          "ChargeMultiHitRadius": 1.5,
+          "ChargeSpeed": 1200.0,
+          "ChargeStrikeDistance": 165.0,
+          "CameraTurnRateMax": 188.0,
+          "GoingUpSpeed": 430.0,
+          "GoingUpDistance": 3.1,
+          "GoingUpEnemyDistancePercent": 95.0,
+          "GoingUpHoverDuration": 0.0,
+          "GoingBackAwaySpeed": -100.0,
+          "KnockAwaySpeed": 170.0,
+          "TimeBeforeGoUpForLagComp": 0.1,
+          "TimeGoingUpEnemy": 0.2,
+          "HoverGravityScale": 0.75,
+          "AirControlDebuffDuration": 1.5,
+          "AirControlDashReductionPct": -70.0,
+          "AirControlAccelPercent": 50.0,
+          "AirControlPercent": 50.0,
+          "WorldImpactRadius": 25.0,
+          "AllowRamMultiple": 1.0,
+          "AllowResetCooldownOnKill": 0.0,
+          "NearbyHeroKillDistance": 10.0,
+          "RegenStaminaPerHit": 0.0,
+          "ReduceCooldownOnHitPct": 50.0,
+          "WeaponDamageBurst": 0.0,
+          "WeaponDamageBurstDuration": 0.0,
+          "Damage": 40.0,
+          "DealMaxHealthDamagePct": 0.0,
+          "MaxHealthBuffPct": 0.0,
+          "MaxHealthBuffDuration": 0.0
+        },
+        "tiers": [
+          {
+            "WeaponDamageBurst": 25.0,
+            "WeaponDamageBurstDuration": 5.0
+          },
+          {
+            "AbilityDuration": 0.4
+          },
+          {
+            "MaxHealthBuffPct": 15.0,
+            "MaxHealthBuffDuration": 20.0,
+            "AbilityCooldown": -13.0
+          }
+        ],
+        "scaling": {
+          "Damage": 1.9
+        }
+      },
+      {
+        "slot": 2,
+        "id": 3296031213,
+        "name": "Blasted",
+        "params": {
+          "AbilityCooldown": 25.0,
+          "AbilityDuration": 8.0,
+          "AbilityCastRange": 0.0,
+          "AbilityUnitTargetLimit": 1.0,
+          "AbilityCastDelay": 0.28,
+          "AbilityChannelTime": 0.0,
+          "AbilityPostCastDuration": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "ChannelMoveSpeed": -1.0,
+          "AbilityResourceCost": 0.0,
+          "TechPower": 0.0,
+          "WeaponPower": 0.0,
+          "BonusFireRate": 0.0,
+          "DurationPerHeavyMelee": 4.5,
+          "DurationPerLightMelee": 2.8,
+          "BonusMoveSpeed": 0.0,
+          "NonPlayerResourceScalePct": 25.0,
+          "LightMeleeScalePct": 40.0,
+          "TechLifestealPercent": 0.0,
+          "BulletLifestealPercent": 0.0,
+          "BonusHealthRegen": 0.0,
+          "MaxDuration": 35.0,
+          "BulletsReloadedPerLightMeleePct": 35.0,
+          "BulletsReloadedPerHeavyMeleePct": 100.0,
+          "GainSlamOnUse": 0.0,
+          "BulletDamageAmp": 10.0,
+          "BulletDamageAmpDuration": 7.0,
+          "FireRateSlow": 0.0,
+          "MaxHealthMelee": 70.0,
+          "HealthBoostDuration": 11.0,
+          "BlastedExtendByBulletDuration": 0.0,
+          "BlastedRateOnBulletPct": 50.0
+        },
+        "tiers": [
+          {
+            "BonusMoveSpeed": 2.25
+          },
+          {
+            "GainSlamOnUse": 1.0,
+            "BulletDamageAmp": 7.0
+          },
+          {
+            "MaxHealthMelee": 50.0,
+            "scale:MaxHealthMelee": 0.6
+          }
+        ],
+        "scaling": {
+          "MaxHealthMelee": 0.6
+        }
+      },
+      {
+        "slot": 3,
+        "id": 3762861984,
+        "name": "Chain Gang",
+        "params": {
+          "AbilityCooldown": 175.0,
+          "AbilityDuration": 2.8,
+          "AbilityCastRange": 12.0,
+          "AbilityUnitTargetLimit": 1.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityChannelTime": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "ChannelMoveSpeed": -1.0,
+          "AbilityResourceCost": 0.0,
+          "TechPower": 0.0,
+          "WeaponPower": 0.0,
+          "RopeLength": 2.0,
+          "RopeSnapNoLOSDuration": 0.5,
+          "RopeSnapDistance": 45.0,
+          "RopeSoftEdgeLength": 4.5,
+          "MoveSpeedSlowMaxPct": 35.0,
+          "MoveSpeedSlowMinPct": 25.0,
+          "DamageIncreasePct": 0.0,
+          "Damage": 120.0,
+          "DPS": 45.0,
+          "BulletResist": 0.0,
+          "TechResist": 0.0,
+          "TickRate": 0.25,
+          "FireRateSlowDuration": 0.0,
+          "FireRateSlow": 0.0,
+          "PullForceMax": 2000.0,
+          "PullDistance": 4.0,
+          "PullDuration": 0.8,
+          "PullTrackCasterDuration": 0.5,
+          "UnstoppablePerHero": 0.0
+        },
+        "tiers": [
+          {
+            "BulletResist": 40.0,
+            "TechResist": 40.0
+          },
+          {
+            "AbilityCooldown": -40.0
+          },
+          {
+            "UnstoppablePerHero": 1.3,
+            "AbilityCastRange": 5.0
+          }
+        ],
+        "scaling": {
+          "Damage": 0.7,
+          "DPS": 0.9
+        }
+      }
+    ]
+  },
+  {
+    "id": 76,
+    "slug": "graves",
+    "class": "hero_necro",
+    "name": "Graves",
+    "health": 695,
+    "stamina": 2,
+    "color": "#D9F334",
+    "weaponId": "citadel_weapon_necro_set",
+    "abilities": [
+      {
+        "slot": 0,
+        "id": 3214055642,
+        "name": "Jar of Dead",
+        "params": {
+          "AbilityCooldown": 0.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.15,
+          "AbilityCharges": 4.0,
+          "AbilityCooldownBetweenCharge": 13.0,
+          "TickRate": 0.2,
+          "Damage": 16.0
+        },
+        "tiers": [
+          {},
+          {},
+          {}
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 1,
+        "id": 2001589780,
+        "name": "Grasping Hands",
+        "params": {
+          "AbilityCooldown": 34.0,
+          "AbilityDuration": 5.0,
+          "AbilityCastRange": 24.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "DebuffDuration": 0.5,
+          "Damage": 90.0,
+          "HealAmount": 0.0,
+          "TickRate": 0.1
+        },
+        "tiers": [
+          {
+            "AbilityDuration": 2.0
+          },
+          {
+            "Damage": 90.0
+          },
+          {
+            "AbilityCooldown": -14.0
+          }
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 2,
+        "id": 629925354,
+        "name": "Essence Theft",
+        "params": {
+          "AbilityCooldown": 0.0,
+          "AbilityDuration": 4.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "HealAmount": 0.0
+        },
+        "tiers": [
+          {},
+          {},
+          {}
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 3,
+        "id": 4110547059,
+        "name": "Borrowed Decree",
+        "params": {
+          "AbilityCooldown": 140.0,
+          "AbilityDuration": 16.0,
+          "AbilityCastRange": 20.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "TickRate": 0.4,
+          "Damage": 115.0,
+          "StunDuration": 0.0
+        },
+        "tiers": [
+          {
+            "AbilityCooldown": -15.0
+          },
+          {
+            "AbilityDuration": 10.0
+          },
+          {}
+        ],
+        "scaling": {
+          "AbilityDuration": 0.04
+        }
+      }
+    ]
+  },
+  {
+    "id": 77,
+    "slug": "apollo",
+    "class": "hero_fencer",
+    "name": "Apollo",
+    "health": 730,
+    "stamina": 3,
+    "color": "#FF3333",
+    "weaponId": "citadel_weapon_fencer_set",
+    "abilities": [
+      {
+        "slot": 0,
+        "id": 725153709,
+        "name": "Disengaging Sigil",
+        "params": {
+          "AbilityCooldown": 11.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.5,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Damage": 85.0
+        },
+        "tiers": [
+          {},
+          {},
+          {}
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 1,
+        "id": 2006773718,
+        "name": "Riposte",
+        "params": {
+          "AbilityCooldown": 20.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 35.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Damage": 100.0
+        },
+        "tiers": [
+          {
+            "AbilityCooldown": -9.0
+          },
+          {
+            "Damage": 100.0
+          },
+          {}
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 2,
+        "id": 147493976,
+        "name": "Flawless Advance",
+        "params": {
+          "AbilityCooldown": 30.0,
+          "AbilityDuration": 8.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.1,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0
+        },
+        "tiers": [
+          {},
+          {
+            "AbilityCooldown": -12.0
+          },
+          {}
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 3,
+        "id": 494112189,
+        "name": "Itani Lo Sahn",
+        "params": {
+          "AbilityCooldown": 145.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 1.5,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "DebuffDuration": 1.8,
+          "ImpactDamage": 70.0
+        },
+        "tiers": [
+          {},
+          {
+            "AbilityCooldown": -35.0
+          },
+          {}
+        ],
+        "scaling": {
+          "ImpactDamage": 0.77
+        }
+      }
+    ]
+  },
+  {
+    "id": 78,
+    "slug": "deadman_danny",
+    "class": "hero_deadpack",
+    "name": "Deadman Danny",
+    "health": 695,
+    "stamina": 3,
+    "color": "#CE8D2A",
+    "weaponId": "ability_deadpack_primary_weapon_charge",
+    "abilities": [
+      {
+        "slot": 0,
+        "id": 2603013853,
+        "name": "Strix Salvo",
+        "params": {
+          "AbilityCooldown": 26.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 35.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Damage": 27.0,
+          "ImpactDamage": 0.0
+        },
+        "tiers": [
+          {
+            "AbilityCooldown": -12.0
+          },
+          {
+            "Damage": 30.0
+          },
+          {
+            "scale:Damage": 0.322
+          }
+        ],
+        "scaling": {
+          "Damage": 0.62
+        }
+      },
+      {
+        "slot": 1,
+        "id": 1904698842,
+        "name": "Chimera Mk1",
+        "params": {
+          "AbilityCooldown": 21.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.7,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Radius": 6.5
+        },
+        "tiers": [
+          {},
+          {},
+          {}
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 2,
+        "id": 374042410,
+        "name": "Jettison Fuel",
+        "params": {
+          "AbilityCooldown": 22.0,
+          "AbilityDuration": 2.0,
+          "AbilityCastRange": 22.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "DebuffDuration": 7.0,
+          "DPS": 30.0,
+          "TickRate": 0.1
+        },
+        "tiers": [
+          {
+            "AbilityCooldown": -8.0
+          },
+          {},
+          {}
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 3,
+        "id": 1026127931,
+        "name": "Close The Deal",
+        "params": {
+          "AbilityCooldown": 135.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 10.0,
+          "AbilityCastDelay": 0.5,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Damage": 70.0,
+          "StunDuration": 0.5
+        },
+        "tiers": [
+          {
+            "Damage": 90.0
+          },
+          {
+            "AbilityCooldown": -35.0
+          },
+          {
+            "StunDuration": 0.5
+          }
+        ],
+        "scaling": {
+          "Damage": 1.0
+        }
+      }
+    ]
+  },
+  {
+    "id": 79,
+    "slug": "rem",
+    "class": "hero_familiar",
+    "name": "Rem",
+    "health": 650,
+    "stamina": 3,
+    "color": "#5383D1",
+    "weaponId": "ability_familiar_primary_weapon_bubblegun",
+    "abilities": [
+      {
+        "slot": 0,
+        "id": 3692321247,
+        "name": "Pillow Toss",
+        "params": {
+          "AbilityCooldown": 25.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 40.0,
+          "AbilityCastDelay": 0.3,
+          "AbilityCharges": 1.0,
+          "AbilityCooldownBetweenCharge": 8.0,
+          "Damage": 75.0,
+          "Radius": 5.0
+        },
+        "tiers": [
+          {
+            "AbilityCooldown": -7.0
+          },
+          {
+            "Radius": 2.0
+          },
+          {
+            "Damage": 100.0,
+            "AbilityCharges": 1.0
+          }
+        ],
+        "scaling": {
+          "Damage": 1.6
+        }
+      },
+      {
+        "slot": 1,
+        "id": 1568845221,
+        "name": "Tag Along",
+        "params": {
+          "AbilityCooldown": 40.0,
+          "AbilityDuration": 5.5,
+          "AbilityCastRange": 23.0,
+          "AbilityCastDelay": 0.5,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0
+        },
+        "tiers": [
+          {
+            "AbilityCooldown": -8.0
+          },
+          {},
+          {}
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 2,
+        "id": 536278136,
+        "name": "Lil Helpers",
+        "params": {
+          "AbilityCooldown": 0.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 45.0,
+          "AbilityCastDelay": 0.1,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "TickRate": 0.2,
+          "Damage": 20.0,
+          "DPS": 0.0
+        },
+        "tiers": [
+          {},
+          {},
+          {}
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 3,
+        "id": 2396527575,
+        "name": "Naptime",
+        "params": {
+          "AbilityCooldown": 200.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 24.0,
+          "AbilityCastDelay": 0.18,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Radius": 19.0
+        },
+        "tiers": [
+          {},
+          {
+            "Radius": 3.0
+          },
+          {
+            "AbilityCooldown": -55.0
+          }
+        ],
+        "scaling": {}
+      }
+    ]
+  },
+  {
+    "id": 80,
+    "slug": "silver",
+    "class": "hero_werewolf",
+    "name": "Silver",
+    "health": 785,
+    "stamina": 2,
+    "color": "#BFBC9F",
+    "weaponId": "citadel_weapon_werewolf_rifle",
+    "abilities": [
+      {
+        "slot": 0,
+        "id": 1385849824,
+        "name": "Slam Fire",
+        "params": {
+          "AbilityCooldown": 25.0,
+          "AbilityDuration": 5.0,
+          "AbilityCastRange": 1.0,
+          "AbilityCastDelay": 0.45,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Damage": 40.0,
+          "DebuffDuration": 3.0
+        },
+        "tiers": [
+          {},
+          {
+            "AbilityCooldown": -10.0
+          },
+          {}
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 1,
+        "id": 2717130900,
+        "name": "Boot Kick",
+        "params": {
+          "AbilityCooldown": 21.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 10.6,
+          "AbilityCastDelay": 0.25,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Damage": 0.0,
+          "DebuffDuration": 0.0
+        },
+        "tiers": [
+          {
+            "AbilityCooldown": -6.0
+          },
+          {},
+          {
+            "DebuffDuration": 5.0
+          }
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 2,
+        "id": 3983754897,
+        "name": "Entangling Bola",
+        "params": {
+          "AbilityCooldown": 23.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.24,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Damage": 40.0,
+          "DebuffDuration": 1.5
+        },
+        "tiers": [
+          {},
+          {
+            "AbilityCooldown": -8.0
+          },
+          {
+            "DebuffDuration": 0.75
+          }
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 3,
+        "id": 515791019,
+        "name": "Lycan Curse",
+        "params": {
+          "AbilityCooldown": 60.0,
+          "AbilityDuration": 15.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.3,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "HealAmount": 0.0
+        },
+        "tiers": [
+          {},
+          {},
+          {}
+        ],
+        "scaling": {}
+      }
+    ]
+  },
+  {
+    "id": 81,
+    "slug": "celeste",
+    "class": "hero_unicorn",
+    "name": "Celeste",
+    "health": 655,
+    "stamina": 4,
+    "color": "#BBA9E1",
+    "weaponId": "citadel_weapon_unicorn_set",
+    "abilities": [
+      {
+        "slot": 0,
+        "id": 3443575800,
+        "name": "Light Eater",
+        "params": {
+          "AbilityCooldown": 20.0,
+          "AbilityDuration": 8.0,
+          "AbilityCastRange": 10.0,
+          "AbilityCastDelay": 0.3,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Damage": 15.0,
+          "TickRate": 0.5
+        },
+        "tiers": [
+          {},
+          {
+            "AbilityCastRange": 3.0,
+            "AbilityCooldown": -10.0
+          },
+          {
+            "Damage": 22.0,
+            "scale:Damage": 0.2
+          }
+        ],
+        "scaling": {
+          "AbilityDuration": 0.05
+        }
+      },
+      {
+        "slot": 1,
+        "id": 1950738949,
+        "name": "Dazzling Trick",
+        "params": {
+          "AbilityCooldown": 38.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "DebuffDuration": 1.75
+        },
+        "tiers": [
+          {},
+          {},
+          {
+            "DebuffDuration": 0.75,
+            "AbilityCooldown": -20.0
+          }
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 2,
+        "id": 1011349580,
+        "name": "Radiant Daggers",
+        "params": {
+          "AbilityCooldown": 33.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 25.0,
+          "AbilityCastDelay": 0.2,
+          "AbilityCharges": 1.0,
+          "AbilityCooldownBetweenCharge": 2.0,
+          "ImpactDamage": 55.0,
+          "TickRate": 0.5
+        },
+        "tiers": [
+          {
+            "AbilityCharges": 2.0
+          },
+          {
+            "ImpactDamage": 70.0,
+            "AbilityCooldown": -22.0,
+            "AbilityCastRange": 5.0
+          },
+          {}
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 3,
+        "id": 2590796390,
+        "name": "Shining Wonder",
+        "params": {
+          "AbilityCooldown": 170.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Damage": 125.0
+        },
+        "tiers": [
+          {},
+          {
+            "Damage": 90.0,
+            "scale:Damage": 0.45
+          },
+          {
+            "AbilityCooldown": -30.0
+          }
+        ],
+        "scaling": {}
+      }
+    ]
+  },
+  {
+    "id": 84,
+    "slug": "rat_king",
+    "class": "hero_ratking",
+    "name": "Rat King",
+    "health": 760,
+    "stamina": 3,
+    "color": "#733033",
+    "weaponId": "citadel_weapon_ratking_set",
+    "abilities": [
+      {
+        "slot": 0,
+        "id": 3002308408,
+        "name": "Scrap Grenade",
+        "params": {
+          "AbilityCooldown": 26.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0
+        },
+        "tiers": [
+          {
+            "AbilityCooldown": -8.0
+          },
+          {},
+          {}
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 1,
+        "id": 3681399397,
+        "name": "Rat Swarm",
+        "params": {
+          "AbilityCooldown": 24.0,
+          "AbilityDuration": 6.0,
+          "AbilityCastRange": 50.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityCharges": 1.0,
+          "AbilityCooldownBetweenCharge": 8.0,
+          "Radius": 10.0,
+          "DebuffDuration": 4.0
+        },
+        "tiers": [
+          {
+            "AbilityCharges": 1.0
+          },
+          {
+            "DebuffDuration": 4.0
+          },
+          {}
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 2,
+        "id": 690412829,
+        "name": "Royal Pestments",
+        "params": {
+          "AbilityCooldown": 22.0,
+          "AbilityDuration": 6.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0
+        },
+        "tiers": [
+          {
+            "AbilityDuration": 4.0
+          },
+          {
+            "AbilityCooldown": -8.0
+          },
+          {}
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 3,
+        "id": 1627989937,
+        "name": "Rule, Ratannia!",
+        "params": {
+          "AbilityCooldown": 180.0,
+          "AbilityDuration": 10.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 2.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Damage": 200.0,
+          "Radius": 20.0
+        },
+        "tiers": [
+          {
+            "AbilityCooldown": -25.0
+          },
+          {
+            "Radius": 8.0
+          },
+          {
+            "Damage": 150.0
+          }
+        ],
+        "scaling": {}
+      }
+    ]
+  },
+  {
+    "id": 85,
+    "slug": "solomon",
+    "class": "hero_chessmaster",
+    "name": "Solomon",
+    "health": 740,
+    "stamina": 2,
+    "color": "#AA9E7E",
+    "weaponId": "citadel_weapon_chessmaster_shotgun",
+    "abilities": [
+      {
+        "slot": 0,
+        "id": 4011110259,
+        "name": "Setup Bishop",
+        "params": {
+          "AbilityCooldown": 12.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 20.0,
+          "AbilityCastDelay": 0.2,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Radius": 3.5,
+          "DebuffDuration": 0.0,
+          "ImpactDamage": 70.0,
+          "Damage": 25.0,
+          "DPS": 30.0
+        },
+        "tiers": [
+          {},
+          {},
+          {}
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 1,
+        "id": 4180486641,
+        "name": "Kingside Knight",
+        "params": {
+          "AbilityCooldown": 25.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 28.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Damage": 0.0
+        },
+        "tiers": [
+          {
+            "AbilityCooldown": -8.0
+          },
+          {},
+          {}
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 2,
+        "id": 2424652896,
+        "name": "Rook Battery",
+        "params": {
+          "AbilityCooldown": 33.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.25,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Damage": 50.0,
+          "DebuffDuration": 0.0,
+          "StunDuration": 0.0
+        },
+        "tiers": [
+          {
+            "DebuffDuration": 5.0
+          },
+          {},
+          {}
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 3,
+        "id": 1389230689,
+        "name": "Develop Queen",
+        "params": {
+          "AbilityCooldown": 240.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 30.0,
+          "AbilityCastDelay": 0.75,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "StunDuration": 1.25,
+          "Damage": 120.0,
+          "DPS": 50.0
+        },
+        "tiers": [
+          {
+            "AbilityCooldown": -40.0
+          },
+          {},
+          {}
+        ],
+        "scaling": {}
+      }
+    ]
+  },
+  {
+    "id": 86,
+    "slug": "violet",
+    "class": "hero_artist",
+    "name": "Violet",
+    "health": 675,
+    "stamina": 3,
+    "color": "#653cbc",
+    "weaponId": "citadel_weapon_artist_set",
+    "abilities": [
+      {
+        "slot": 0,
+        "id": 836615329,
+        "name": "Living Ink",
+        "params": {
+          "AbilityCooldown": 22.0,
+          "AbilityDuration": 10.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.1,
+          "AbilityCharges": 2.0,
+          "AbilityCooldownBetweenCharge": 7.0,
+          "Damage": 35.0,
+          "Radius": 2.5
+        },
+        "tiers": [
+          {
+            "AbilityCooldown": -4.0
+          },
+          {},
+          {
+            "scale:Damage": 0.4
+          }
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 1,
+        "id": 3389503777,
+        "name": "Flow State",
+        "params": {
+          "AbilityCooldown": 23.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.2,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "TickRate": 0.1,
+          "DebuffDuration": 0.0
+        },
+        "tiers": [
+          {},
+          {
+            "AbilityCooldown": -6.0
+          },
+          {}
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 2,
+        "id": 3612874202,
+        "name": "Still Life",
+        "params": {
+          "AbilityCooldown": 35.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 25.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Damage": 60.0,
+          "StunDuration": 0.9,
+          "DPS": 30.0,
+          "HealAmount": 0.0
+        },
+        "tiers": [
+          {},
+          {},
+          {
+            "AbilityCooldown": -11.0,
+            "StunDuration": 0.45
+          }
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 3,
+        "id": 2516700978,
+        "name": "Abstract Landscape",
+        "params": {
+          "AbilityCooldown": 180.0,
+          "AbilityDuration": 6.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Damage": 100.0,
+          "DebuffDuration": 0.0
+        },
+        "tiers": [
+          {
+            "AbilityCooldown": -20.0
+          },
+          {},
+          {
+            "AbilityDuration": 4.0
+          }
+        ],
+        "scaling": {
+          "AbilityDuration": 0.01
+        }
+      }
+    ]
+  },
+  {
+    "id": 87,
+    "slug": "nurse_harrow",
+    "class": "hero_nurse",
+    "name": "Nurse Harrow",
+    "health": 695,
+    "stamina": 3,
+    "color": "#55C9BA",
+    "weaponId": "citadel_weapon_nurse_set",
+    "abilities": [
+      {
+        "slot": 0,
+        "id": 267712790,
+        "name": "Leech Therapy",
+        "params": {
+          "AbilityCooldown": 30.0,
+          "AbilityDuration": 5.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.1,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Radius": 6.5,
+          "DPS": 23.0,
+          "TickRate": 0.38
+        },
+        "tiers": [
+          {},
+          {
+            "AbilityCooldown": -10.0
+          },
+          {
+            "scale:DPS": 0.3,
+            "Radius": 1.0
+          }
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 1,
+        "id": 3621314027,
+        "name": "Wretched Vapors",
+        "params": {
+          "AbilityCooldown": 40.0,
+          "AbilityDuration": 4.0,
+          "AbilityCastRange": 13.0,
+          "AbilityCastDelay": 0.2,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0
+        },
+        "tiers": [
+          {
+            "AbilityCooldown": -15.0,
+            "AbilityCastRange": 7.0
+          },
+          {
+            "AbilityDuration": 1.0
+          },
+          {}
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 2,
+        "id": 683490631,
+        "name": "Healing Needles",
+        "params": {
+          "AbilityCooldown": 0.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.1,
+          "AbilityCharges": 1.0,
+          "AbilityCooldownBetweenCharge": -1.0
+        },
+        "tiers": [
+          {
+            "AbilityCharges": 1.0
+          },
+          {},
+          {}
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 3,
+        "id": 3427093887,
+        "name": "Lurking Terrors",
+        "params": {
+          "AbilityCooldown": 200.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 35.0,
+          "AbilityCastDelay": 1.3,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "TickRate": 0.15,
+          "DPS": 60.0,
+          "DebuffDuration": 2.2
+        },
+        "tiers": [
+          {
+            "AbilityCooldown": -50.0
+          },
+          {
+            "DPS": 30.0
+          },
+          {
+            "scale:DPS": 0.5
+          }
+        ],
+        "scaling": {}
+      }
+    ]
+  },
+  {
+    "id": 88,
+    "slug": "baba",
+    "class": "hero_baba",
+    "name": "Baba",
+    "health": 740,
+    "stamina": 2,
+    "color": "#895672",
+    "weaponId": "citadel_weapon_baba_set",
+    "abilities": [
+      {
+        "slot": 0,
+        "id": 1282689113,
+        "name": "Threadsap",
+        "params": {
+          "AbilityCooldown": 26.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 35.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityCharges": 1.0,
+          "AbilityCooldownBetweenCharge": 6.0,
+          "Damage": 50.0,
+          "DebuffDuration": 10.0
+        },
+        "tiers": [
+          {},
+          {
+            "AbilityCooldown": -12.0,
+            "DebuffDuration": 6.0
+          },
+          {
+            "AbilityCharges": 1.0
+          }
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 1,
+        "id": 3122124161,
+        "name": "Granny Long Legs",
+        "params": {
+          "AbilityCooldown": 30.0,
+          "AbilityDuration": 10.0,
+          "AbilityCastRange": 0.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Radius": 8.0
+        },
+        "tiers": [
+          {},
+          {
+            "AbilityCooldown": -7.0
+          },
+          {}
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 2,
+        "id": 2003165630,
+        "name": "Baba's Brew",
+        "params": {
+          "AbilityCooldown": 28.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 12.0,
+          "AbilityCastDelay": 0.0,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0,
+          "Radius": 6.0
+        },
+        "tiers": [
+          {
+            "Radius": 3.0
+          },
+          {
+            "AbilityCooldown": -14.0
+          },
+          {}
+        ],
+        "scaling": {}
+      },
+      {
+        "slot": 3,
+        "id": 299875845,
+        "name": "Feed The Birds",
+        "params": {
+          "AbilityCooldown": 150.0,
+          "AbilityDuration": 0.0,
+          "AbilityCastRange": 20.0,
+          "AbilityCastDelay": 0.15,
+          "AbilityCharges": 0.0,
+          "AbilityCooldownBetweenCharge": -1.0
+        },
+        "tiers": [
+          {
+            "AbilityCastRange": 5.0
+          },
+          {
+            "AbilityCooldown": -55.0
+          },
+          {}
+        ],
+        "scaling": {}
+      }
+    ]
+  }
+]
