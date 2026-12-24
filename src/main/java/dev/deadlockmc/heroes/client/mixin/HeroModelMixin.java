@@ -1,4 +1,5 @@
-package dev.deadlockmc.heroes.client;
+package dev.deadlockmc.heroes.client.mixin;
+import dev.deadlockmc.heroes.client.HeroMesh;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
 import net.minecraft.client.util.math.MatrixStack;
