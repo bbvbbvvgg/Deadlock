@@ -10,18 +10,19 @@ import java.util.Collection;
 public final class MovementState {
     public enum Mode { NORMAL, DASH, SLIDE, RAIL }
     public enum Action { NONE,DASH,DASH_JUMP,AIR_JUMP,WALL_JUMP,SLIDE_START,SLIDE_JUMP,
-        ATTACH,DETACH,BOOST,END_RAIL,INTERRUPTED,NO_STAMINA }
+        ATTACH,DETACH,BOOST,END_RAIL,INTERRUPTED,NO_STAMINA,MANTLE,ROPE }
     public record Surface(V3 feet,V3 velocity,float yaw,boolean grounded,V3 wallNormal,double downhill,
         boolean obstructed,boolean damaged,double observedSpeed,int team) {}
-    public record Tuning(int capacity,int regenTicks,double dashScale,double speedScale) {
+    public record Tuning(int capacity,int regenTicks,double dashScale,double speedScale,double slideScale) {
+        public Tuning(int capacity,int regenTicks,double dashScale,double speedScale){this(capacity,regenTicks,dashScale,speedScale,1);}
         public Tuning {
             capacity=Math.max(1,Math.min(12,capacity)); regenTicks=Math.max(20,Math.min(600,regenTicks));
-            dashScale=clamp(dashScale,.4,2);speedScale=clamp(speedScale,.5,1.8);
+            dashScale=clamp(dashScale,.4,2);speedScale=clamp(speedScale,.5,1.8);slideScale=clamp(slideScale,.5,2.4);
         }
         public static final Tuning DEFAULT=new Tuning(3,100,1,1);
     }
     public record Result(V3 impulse,V3 railFeet,Action action) {}
-    public record Display(Mode mode,int charge100,int capacity,int boostCooldown,Action action) {}
+    public record Display(Mode mode,int charge100,int capacity,int boostCooldown,Action action,boolean jumpWindow) {}
     private Mode mode=Mode.NORMAL;
     private double stamina=3; private int capacity=3;
     private int tick, keys, lastGround=-100, lastDash=-1000, dashLeft, lastSlide=-1000, wallCount, lastWall=-1000;
@@ -32,9 +33,10 @@ public final class MovementState {
     public MovementState(Tuning tuning){stamina=capacity=tuning.capacity;}
     public boolean canDash(boolean grounded){return mode!=Mode.RAIL&&stamina>=1&&tick-lastDash>=9&&(!airDashed||grounded);}
     public Mode mode(){return mode;} public boolean sliding(){return mode==Mode.SLIDE;}
-    public Display display(Action a){return new Display(mode,(int)Math.round(stamina*100),capacity,Math.max(0,boostReady-tick),a);}
+    public Display display(Action a){return new Display(mode,(int)Math.round(stamina*100),capacity,Math.max(0,boostReady-tick),a,mode==Mode.DASH&&tick-lastDash>=3&&tick-lastDash<=8&&!airJumped&&stamina>=1);}
     public String railId(){return rail==null?"":rail.id();}
     public void abortRail(){rail=null;if(mode==Mode.RAIL)mode=Mode.NORMAL;zipLock=tick+16;}
+    public void interrupt(boolean all){if(mode==Mode.RAIL&&all)abortRail();if(mode==Mode.DASH||all)mode=Mode.NORMAL;}
     private static double clamp(double d,double min,double max){return Double.isFinite(d)?Math.max(min,Math.min(max,d)):min;}
     private boolean use(double n){if(stamina+1e-8<n)return false;stamina-=n;resumeRegen=tick+9;return true;}
     private Result done(V3 v,Action a){return new Result(v,null,a);}
@@ -115,7 +117,7 @@ public final class MovementState {
         if(mode==Mode.SLIDE) {
             if(!input.held(MoveInput.CROUCH)||(!s.grounded&&tick-lastGround>2)||s.obstructed||slideSpeed<.18){
                 mode=Mode.NORMAL;lastSlide=tick;return done(null,Action.NONE);}
-            slideSpeed=clamp(slideSpeed-.016+clamp(s.downhill,-.65,.65)*.11,.1,.91*t.speedScale);
+            slideSpeed=clamp(slideSpeed-.016/t.slideScale+clamp(s.downhill,-.65,.65)*.11,.1,.91*t.speedScale);
             direction=direction.mul(.95).add(wish.mul(.05)).unit();
             return done(direction.mul(slideSpeed).withY(Math.min(.05,s.velocity.y())),Action.NONE);
         }

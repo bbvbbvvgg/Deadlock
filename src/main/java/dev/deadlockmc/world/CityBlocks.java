@@ -71,6 +71,7 @@ public final class CityBlocks {
             if(cross)set(x,80,z,M.POLISHED_ANDESITE);
             if(Math.abs(x)==W||Math.abs(z)==D){set(x,81,z,M.DEEPSLATE_BRICKS);set(x,82,z,M.IRON_BARS);}
         }
+        districtFabric();
         // District blocks feature covered passages, inhabited façades, accessible roofs and signs made of lights.
         for(int s:new int[]{-1,1})for(int z:new int[]{-64,-47,45,63}){
             int x=s*(Math.abs(z)>55?17:10);
@@ -121,6 +122,16 @@ public final class CityBlocks {
             for(int d=-width;d<=width;d++)set(cx+d,80,z,Math.abs(d)==width?ink:Math.abs(d)==0&&Math.floorMod(z,6)<2?M.LIGHT_GRAY_CONCRETE:M.GRAY_CONCRETE);
             if(z%24==0&&Math.abs(z)<76){lamp(cx-6,z,6);lamp(cx+6,z,6);}
         }
+        // Safe boarding landings leave head clearance on the wire, above rather than inside the street.
+        for(Lane l:Lane.values())for(int dock:new int[]{-83,-47,0,47,83}){
+            for(int k=0;k<=5;k++){int zz=dock-6+k,xx=l.x(zz);box(xx+2,81+k,zz,xx+3,81+k,zz,M.POLISHED_ANDESITE);}
+            int xx=l.x(dock);box(xx+1,86,dock-1,xx+3,86,dock+1,M.OXIDIZED_CUT_COPPER);
+        }
+        // Climb ropes differ from rail wire: vertical chain by facades leads to a reachable roof.
+        for(int s:new int[]{-1,1})for(int z:new int[]{-12,12}){
+            int x=s*13+s*5,h=z<0?27:33;
+            column(x,81,z,h+1,M.CHAIN);set(x,81+h,z,M.CUT_COPPER);
+        }
         for(Lane l:Lane.values())for(int z=-96;z<=96;z++){
             int x=l.x(z);set(x,89,z,M.CHAIN);if(z%24==0){box(x+5,81,z,x+5,89,z,M.POLISHED_DEEPSLATE);box(x,90,z,x+5,90,z,M.CUT_COPPER);}
         }
@@ -139,6 +150,56 @@ public final class CityBlocks {
         // Slabs at neutral pads deliberately reserve a clear 3×3 area outside buildings.
         for(var p:CAMPS){pane(p.p().x(),p.p().z(),2,2,80,M.TUFF);box(p.p().x()-1,81,p.p().z()-1,p.p().x()+1,84,p.p().z()+1,M.AIR);}
         for(var p:List.of(URN_WEST,URN_EAST)){pane(p.x(),p.z(),2,2,80,M.DARK_PRISMARINE);set(p.x(),80,p.z(),M.GOLD_BLOCK);}
+    }
+    /** New York blocks are contiguous street walls with traversable gaps, not isolated shoeboxes. */
+    private void districtFabric(){
+        // Victorian masonry along the diagonal approaches to both bases. Avoid the military lanes.
+        for(int s:new int[]{-1,1})for(int zSign:new int[]{-1,1}){
+            for(int[] lot:new int[][]{{69,88,7,6,12},{51,91,6,8,16},{33,93,5,7,10},
+                {71,74,5,5,16},{38,70,4,4,13},{28,56,4,5,12},{28,7,5,4,13},{34,54,4,5,8},
+                {58,12,3,4,7},{37,14,3,5,11},{27,79,3,5,9}}){
+                int x=s*lot[0],z=zSign*lot[1],w=lot[2],d=lot[3],h=lot[4];
+                // Lanes bend on approach: leave at least six blocks clearance.
+                boolean hits=false;
+                for(int zz=z-d-1;zz<=z+d+1;zz++)for(Lane l:Lane.values())if(Math.abs(x-l.x(zz))<w+6)hits=true;
+                if(hits||s>0&&lot[0]==58)continue;
+                M facade=s<0?(zSign<0?M.SMOOTH_SANDSTONE:M.BRICKS):(zSign<0?M.RED_NETHER_BRICKS:M.BROWN_TERRACOTTA);
+                M trim=s<0?M.SMOOTH_STONE:M.CUT_SANDSTONE;
+                building(x,z,w,d,h,facade,trim,s<0?M.CYAN_STAINED_GLASS:M.ORANGE_STAINED_GLASS);
+                // Rim windows, corner chimney and roof water tank with iron legs.
+                for(int xx:new int[]{-w+1,w-1})column(x+xx,82+h,z+d-1,3,M.BRICKS);
+                if(h>=14){column(x,82+h,z,3,M.IRON_BARS);pane(x,z,1,1,85+h,M.SPRUCE_PLANKS);pane(x,z,1,1,86+h,M.DARK_OAK_PLANKS);set(x,87+h,z,M.CUT_COPPER);}
+                // Door lintels and sidewalk, without sealing internal passages.
+                box(x-1,84,z-d-1,x+1,84,z-d-1,trim);
+                box(x-w,80,z-d-1,x+w,80,z-d-1,M.SMOOTH_STONE);
+            }
+            // Roof-level skybridges crossing side streets. Street stays open beneath.
+            int bk=s*28,bz=zSign*50;
+            box(bk-2,90,bz-5,bk+2,90,bz+5,M.CUT_COPPER);
+            for(int xx:new int[]{bk-2,bk+2})box(xx,91,bz-5,xx,91,bz+5,M.IRON_BARS);
+            for(int zz:new int[]{bz-5,bz+5})column(bk+2,81,zz,9,M.POLISHED_ANDESITE);
+            // Freight crates / newspaper kiosks / playable waist-high cover pockets (never block lane center).
+            for(int k=0;k<4;k++){
+                int z=zSign*(11+k*13),x=s*(30+(k%2)*7);
+                pane(x,z,1,1,81,M.SPRUCE_PLANKS);column(x-1,81,z-1,2,M.STRIPPED_SPRUCE_LOG);
+            }
+            // Access stair/landing to the overhead Broadway cross-street.
+            for(int k=0;k<5;k++)box(s*8-1,81+k,zSign*(71-k),s*8+1,81+k,zSign*(71-k),M.SMOOTH_STONE);
+            box(-9,85,zSign*67,9,85,zSign*67,M.POLISHED_DEEPSLATE);
+        }
+        // Cobblestone cross alleys/sidewalks make street decisions legible from player height.
+        for(int z:new int[]{-77,-36,-3,3,36,77})for(int x=-76;x<=76;x++)if(at(x,81,z)==M.AIR){
+            set(x,80,z,M.POLISHED_ANDESITE);
+            if(x%7==0)set(x,80,z+1,M.SMOOTH_STONE);
+        }
+        for(int x:new int[]{-74,-38,-20,20,38,74})for(int z=-82;z<=82;z++)if(at(x,81,z)==M.AIR){
+            set(x,80,z,M.SMOOTH_STONE);if(z%17==0&&Math.abs(z)<71&&Math.abs(x)==74)lamp(x,z,4);
+        }
+        // Elevated perimeter skyline silhouettes beyond the foreground buildings.
+        for(int s:new int[]{-1,1})for(int k=0;k<13;k++){int z=-90+k*15,h=7+Math.floorMod(k*13+s*3,13);
+            box(s<0?-79:77,81,z-3,s<0?-77:79,80+h,z+3,s<0?M.DEEPSLATE_BRICKS:M.BRICKS);
+            for(int y=83;y<80+h;y+=4)for(int dz=-2;dz<=2;dz+=2)set(s*77,y,z+dz,M.ORANGE_STAINED_GLASS);
+            set(s*78,81+h,z,M.CUT_COPPER);}
     }
     private void pit(int cx,int cz,int rx,int rz,int depth){
         for(int x=-rx;x<=rx;x++)for(int z=-rz;z<=rz;z++){int d=Math.min(rx-Math.abs(x),rz-Math.abs(z));

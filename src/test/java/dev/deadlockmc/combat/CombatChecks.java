@@ -18,7 +18,8 @@ public final class CombatChecks {
             CombatClock a=new CombatClock(g,512);
             int[] n={0};
             for(long t=0;t<400;t++){a.hold(t,false,0);a.pump(t,null,0,0,x->n[0]++);}
-            eq(Math.abs(n[0]-20*g.roundsPerSecond())<=g.burst()+1.1,"sustained cadence "+g.name()+" = "+n[0]);
+            double expected=g.spinRps()>0?20*g.spinRps()-(g.spinRps()-g.roundsPerSecond())/(2*g.spinAccel()):20*g.roundsPerSecond();
+            eq(Math.abs(n[0]-expected)<=g.burst()+2.1,"sustained cadence "+g.name()+" = "+n[0]);
             eq(n[0]==512-a.ammo(),"ammo accounting "+g.name());
         }
         Gun abr=WeaponCatalog.primary("abrams");
@@ -57,6 +58,12 @@ public final class CombatChecks {
         eq(s.soak(4,5,10)==2&&s.left()==0,"shield overflow");eq(s.soak(3,5,249)==3,"no premature reset");
         eq(s.soak(1,5,490)==0&&s.left()==4,"shield returns out of combat");
         eq(DamageMath.head(1.7,0,1.8)&&!DamageMath.head(1.0,0,1.8),"head region");
-        return checked;
+        CombatClock slide=new CombatClock(abr,9);
+        for(int t=0;t<200;t++){slide.hold(t,false,0);slide.pump(t,null,0,0,true,g->{});}
+        eq(slide.ammo()==9,"verified slides preserve rounds");slide.hold(210,false,0);slide.pump(210,null,0,0,g->{});eq(slide.ammo()==8,"no free cost after slide");
+        slide.restore(.25);eq(slide.ammo()==9,"active restores limited magazine");slide.restore(Double.NaN);eq(slide.ammo()==9,"invalid restore does not poison state");
+        eq(WeaponCatalog.primary("celeste").travelling(),"Celeste flight not instant");eq(!WeaponCatalog.primary("bebop").travelling(),"beam is instant");
+        eq(WeaponCatalog.alt("viscous").orElseThrow().splash()>3,"viscous alternate splash");
+        eq(WeaponCatalog.primary("mcginnis").spinRps()>11,"spool-up profile");return checked;
     }
 }

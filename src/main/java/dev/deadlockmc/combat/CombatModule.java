@@ -28,10 +28,20 @@ public final class CombatModule implements CombatService, DamageService {
     private static final RegistryKey<DamageType> HIT=RegistryKey.of(RegistryKeys.DAMAGE_TYPE,new Identifier("deadlockmc","combat_hit"));
     private final MatchAccess match;
     private final Map<UUID,Fighter> states=new HashMap<>();
+    private final Map<String,Gun> externalProfiles=new HashMap<>();
     private boolean running;
+    /** Time-of-flight entities are internal gameplay state, never saved as vanilla world entities. */
+    private final List<Bolt> bolts=new ArrayList<>();
+    private long fxTick=-1;private int fxUsed;
+    private static final class Bolt{
+        final LivingEntity owner; final Gun gun; final int tier; Vec3d pos,vel; double remaining,traveled;int bounces,age;
+        Bolt(LivingEntity s,Gun g,int tier,Vec3d pos,Vec3d dir,double range){
+            owner=s;gun=g;this.tier=tier;this.pos=pos;vel=dir.multiply(Gun.safe(g.speed()/20,.3,48));remaining=range;
+        }
+    }
     // All callbacks below execute on the game thread. Keep one bridge per loaded mod, reset at session boundaries.
     private int hookDepth;
-    private CombatModule(MatchAccess match){this.match=match;}
+    CombatModule(MatchAccess match){this.match=match;}
     public static void initServer(MatchAccess match){
         CombatModule c=new CombatModule(match);Services.register(CombatService.class,c);Services.register(DamageService.class,c);
         ServerPlayNetworking.registerGlobalReceiver(CombatWire.INTENT,(server,player,handler,in,response)->{
@@ -40,7 +50,7 @@ public final class CombatModule implements CombatService, DamageService {
             server.execute(()->c.intent(player,action));
         });
         ServerTickEvents.END_SERVER_TICK.register(server->c.tick());
-        ServerLifecycleEvents.SERVER_STOPPED.register(server->{c.states.clear();c.running=false;});
+        ServerLifecycleEvents.SERVER_STOPPED.register(server->{c.states.clear();c.bolts.clear();c.running=false;});
         ServerPlayConnectionEvents.DISCONNECT.register((h,s)->c.states.remove(h.player.getUuid()));
         AttackEntityCallback.EVENT.register((p,w,hand,t,hit)->!w.isClient&&c.actor(p)?ActionResult.FAIL:ActionResult.PASS);
         AttackBlockCallback.EVENT.register((p,w,hand,pos,side)->!w.isClient&&c.actor(p)?ActionResult.FAIL:ActionResult.PASS);
@@ -62,7 +72,15 @@ public final class CombatModule implements CombatService, DamageService {
         return (a>=0&&b>=0&&a!=b)||(a>=0&&tagged(dst,"deadlockmc_neutral"))||(b>=0&&tagged(src,"deadlockmc_neutral"));
     }
     private Fighter state(LivingEntity entity){
-        Gun gun=WeaponCatalog.primary(match.hero(entity));
+        String hero=match.hero(entity);
+        Gun gun=WeaponCatalog.find(hero).orElseGet(()->externalProfiles.computeIfAbsent(Gun.key(hero),id->{
+            var cat=Services.find(HeroCatalog.class).orElse(null);
+            if(cat==null||!cat.exists(hero))return WeaponCatalog.primary("abrams");
+            WeaponProfile w=cat.weapon(hero); if(w==null||w.damage()<=0||w.roundsPerSecond()<=0||w.magazine()<=0)return WeaponCatalog.primary("abrams");
+            return new Gun(id,id,-1,w.name(),false,w.damage()*Gun.HP_SCALE,w.roundsPerSecond(),w.magazine(),w.reloadSeconds(),0,false,
+                    w.falloffStart(),w.range(),w.minDamageFraction(),Math.max(1,w.pellets()),1,0,false,w.headshotMultiplier()>1,
+                    1,w.projectileSpeed(),50,116,0,0,0,Set.of(),0,0,1,0,0,0);
+        }));
         int capacity=gun.maxClip(stat(entity,"magazine_mult"),stat(entity,"magazine_flat"));
         Fighter s=states.computeIfAbsent(entity.getUuid(),id->new Fighter(entity,gun,capacity));
         if(s.entity!=entity){s=new Fighter(entity,gun,capacity);states.put(entity.getUuid(),s);}
@@ -70,7 +88,7 @@ public final class CombatModule implements CombatService, DamageService {
         return s;
     }
     private long time(){return match.tick();}
-    public boolean isStunned(LivingEntity e){if(!actor(e))return false;Fighter f=states.get(e.getUuid());return (f!=null&&f.clock.stunned(time()))||stat(e,"stunned")>0;}
+    @Override public boolean isStunned(LivingEntity e){if(!actor(e))return false;Fighter f=states.get(e.getUuid());return (f!=null&&f.clock.stunned(time()))||stat(e,"stunned")>0;}
     private void intent(ServerPlayerEntity p,int action){
         if(!actor(p)||!match.participant(p))return;
         if(action!=CombatWire.CANCEL&&action!=CombatWire.RELEASE&&isStunned(p))return;
@@ -87,9 +105,10 @@ public final class CombatModule implements CombatService, DamageService {
             default -> {}
         }
     }
-    private void tick(){
-        if(!match.active()){if(running)states.clear();running=false;return;} running=true;
+    void tick(){
+        if(!match.active()){if(running){states.clear();bolts.clear();}running=false;return;} running=true;
         var world=match.world();if(world==null)return;
+        for(var it=bolts.iterator();it.hasNext();)if(!advance(it.next()))it.remove();
         for(var p:world.getPlayers())if(actor(p)&&match.participant(p))state(p);
         for(Fighter f:new ArrayList<>(states.values())){
             if(!actor(f.entity)){states.remove(f.entity.getUuid(),f);continue;}
@@ -103,12 +122,13 @@ public final class CombatModule implements CombatService, DamageService {
     }
     private int pump(Fighter f){
         if(stat(f.entity,"disarmed")>0||isStunned(f.entity)){f.clock.cancelInput();return 0;}
-        long t=time();Gun alt=WeaponCatalog.alt(f.primary.heroId()).orElse(null);
+        long t=time();Gun alt=WeaponCatalog.find(f.primary.heroId()).isPresent()?WeaponCatalog.alt(f.primary.heroId()).orElse(null):null;
         return f.clock.pump(t,alt,stat(f.entity,"fire_rate_mult"),stat(f.entity,"reload_speed_mult"),Services.find(MovementService.class).map(s->s.isSliding(f.entity)).orElse(false),g->shoot(f,g));
     }
-    @Override public boolean fire(LivingEntity shooter){
+    @Override public boolean fire(LivingEntity shooter){return fire(shooter,false);}
+    boolean fire(LivingEntity shooter,boolean alternate){
         if(!actor(shooter))return false;
-        Fighter f=state(shooter);f.clock.hold(time(),false,0);return pump(f)>0;
+        Fighter f=state(shooter);f.clock.hold(time(),alternate,0);return pump(f)>0;
     }
     @Override public void restoreMagazine(LivingEntity actor,double fraction){if(actor(actor))state(actor).clock.restore(fraction);}
     @Override public boolean reload(LivingEntity shooter){return actor(shooter)&&!isStunned(shooter)&&state(shooter).clock.reload(time(),stat(shooter,"reload_speed_mult"));}
@@ -123,7 +143,7 @@ public final class CombatModule implements CombatService, DamageService {
         if(e.getWorld() instanceof ServerWorld w)w.spawnParticles(ParticleTypes.ENCHANTED_HIT,e.getX(),e.getBodyY(.58),e.getZ(),9,.35,.4,.35,.02);
         return true;
     }
-    private record Trace(LivingEntity target,Vec3d point){}
+    private record Trace(LivingEntity target,Vec3d point,Direction wall){}
     private Trace trace(LivingEntity shooter,Vec3d start,Vec3d end,double pad){
         ServerWorld world=(ServerWorld)shooter.getWorld();
         BlockHitResult block=world.raycast(new RaycastContext(start,end,RaycastContext.ShapeType.COLLIDER,RaycastContext.FluidHandling.NONE,shooter));
@@ -136,7 +156,7 @@ public final class CombatModule implements CombatService, DamageService {
             if(contact.isEmpty())continue;
             double ds=start.squaredDistanceTo(contact.get());if(ds<nearest){nearest=ds;point=contact.get();target=e;}
         }
-        return new Trace(target,point);
+        return new Trace(target,point,target==null&&block.getType()!=HitResult.Type.MISS?block.getSide():null);
     }
     private static Vec3d spread(Vec3d forward,double degrees,int pellet,int n,double phase){
         if(n==1||pellet==0)return forward;
@@ -153,6 +173,12 @@ public final class CombatModule implements CombatService, DamageService {
         f.fired++;impact(shooter,5);double phase=(f.fired*2.3999632297)%(Math.PI*2);
         // Factual falloff thresholds, authored max trace distance; no client-supplied target or direction.
         double range=Math.min(128,Math.max(32,g.falloffEnd()+18));
+        if(g.travelling()){
+            Bolt bolt=new Bolt(shooter,g,Math.max(0,match.level(shooter)-1),eye,forward,range);
+            // Bound server work. Live bolts are advanced once per subsequent tick; slow casts are dodgeable.
+            if(bolts.size()<192&&advance(bolt))bolts.add(bolt);
+            return;
+        }
         record Hits(double damage,boolean head){}
         Map<LivingEntity,Hits> hits=new LinkedHashMap<>();
         Vec3d first=eye;
@@ -171,13 +197,58 @@ public final class CombatModule implements CombatService, DamageService {
         for(var e:hits.entrySet())if(apply(shooter,e.getKey(),(float)e.getValue().damage,Kind.BULLET,e.getValue().head)){
             f.landed++;impact(shooter,e.getValue().head?2:1);
         }
-        // Render a bounded trail sampling with vanilla particles; no binary sound / visual assets shipped.
-        int dots=Math.min(12,Math.max(2,(int)(eye.distanceTo(first)/2)));
-        if(shooter instanceof ServerPlayerEntity||f.fired%3==0)for(int j=1;j<=dots;j++){
-            Vec3d p=eye.lerp(first,j/(double)dots);
-            world.spawnParticles(g.styles().contains("BeamWeapon")?ParticleTypes.ELECTRIC_SPARK:ParticleTypes.CRIT,p.x,p.y,p.z,1,0,0,0,0);
-        }
+        trail(shooter,g,eye,first);
         if(g.alt()&&g.heroId().equals("shiv")){shooter.addVelocity(-forward.x*.30,.055,-forward.z*.30);shooter.velocityModified=true;}
+    }
+    private static boolean headHit(Gun g,LivingEntity t,Vec3d p){
+        return g.canCrit()&&!tagged(t,"deadlockmc_structure")&&!tagged(t,"deadlockmc_orb")&&DamageMath.head(p.y,t.getBoundingBox().minY,t.getHeight());
+    }
+    private void trail(LivingEntity src,Gun gun,Vec3d start,Vec3d end){
+        if(fxTick!=time()){fxTick=time();fxUsed=0;}
+        if(fxUsed>=96)return;fxUsed++;
+        ServerWorld world=(ServerWorld)src.getWorld();
+        int style=gun.styles().contains("BeamWeapon")?1:gun.splash()>0?2:gun.travelling()?3:0;
+        // One compact S2C per visible shot segment, not a separate broadcast per particle.
+        for(ServerPlayerEntity p:world.getPlayers()){
+            if(p.squaredDistanceTo(src)>128*128||!ServerPlayNetworking.canSend(p,CombatWire.TRAIL))continue;
+            PacketByteBuf out=PacketByteBufs.create();out.writeDouble(start.x);out.writeDouble(start.y);out.writeDouble(start.z);
+            out.writeFloat((float)(end.x-start.x));out.writeFloat((float)(end.y-start.y));out.writeFloat((float)(end.z-start.z));out.writeByte(style);
+            ServerPlayNetworking.send(p,CombatWire.TRAIL,out);
+        }
+    }
+    private boolean advance(Bolt b){
+        if(!actor(b.owner)||++b.age>100||b.remaining<=.02)return false;
+        Vec3d dir=b.vel.normalize(); double step=Math.min(b.remaining,b.vel.length());
+        Vec3d end=b.pos.add(dir.multiply(step));
+        Trace tr=trace(b.owner,b.pos,end,0);
+        b.traveled+=b.pos.distanceTo(tr.point);b.remaining-=b.pos.distanceTo(tr.point);
+        trail(b.owner,b.gun,b.pos,tr.point);
+        if(tr.target!=null){
+            boolean head=headHit(b.gun,tr.target,tr.point);
+            float hp=(float)((b.gun.damage()+b.tier*b.gun.damageGrowth())/Gun.HP_SCALE*b.gun.falloff(b.traveled)*(head?b.gun.headMultiplier():1));
+            if(apply(b.owner,tr.target,hp,Kind.BULLET,head))impact(b.owner,head?2:1);
+            splash(b,tr.point.subtract(dir.multiply(.03)),tr.target);return false;
+        }
+        if(tr.wall!=null){
+            Vec3d n=Vec3d.of(tr.wall.getVector());Vec3d surface=tr.point.add(n.multiply(.025));
+            if(b.gun.styles().contains("Bouncy")&&b.bounces++<2){
+                b.pos=surface;b.vel=b.vel.subtract(n.multiply(2*b.vel.dotProduct(n))).multiply(.78);return true;
+            }
+            splash(b,surface,null);return false;
+        }
+        b.pos=end;b.vel=b.vel.add(0,-Gun.safe(b.gun.gravity(),0,2)*.025,0);
+        return b.remaining>.02;
+    }
+    private void splash(Bolt b,Vec3d center,LivingEntity direct){
+        double r=Gun.safe(b.gun.splash(),0,7);if(r<=0)return;
+        ServerWorld w=(ServerWorld)b.owner.getWorld();
+        w.spawnParticles(ParticleTypes.ELECTRIC_SPARK,center.x,center.y,center.z,10,r*.22,r*.22,r*.22,.025);
+        for(LivingEntity t:w.getEntitiesByClass(LivingEntity.class,new Box(center,center).expand(r),e->e!=direct&&canAttack(b.owner,e))){
+            Vec3d near=new Vec3d(t.getX(),t.getBodyY(.5),t.getZ());double dist=center.distanceTo(near);if(dist>r)continue;
+            if(w.raycast(new RaycastContext(center,near,RaycastContext.ShapeType.COLLIDER,RaycastContext.FluidHandling.NONE,b.owner)).getType()!=HitResult.Type.MISS)continue;
+            double scale=1-(1-Gun.safe(b.gun.splashEdge(),0,1))*dist/r;
+            apply(b.owner,t,(float)((b.gun.damage()+b.tier*b.gun.damageGrowth())/Gun.HP_SCALE*b.gun.falloff(b.traveled)*scale),Kind.BULLET,false);
+        }
     }
     private void strike(Fighter f,boolean heavy){
         LivingEntity source=f.entity;if(!actor(source)||isStunned(source))return;
@@ -214,7 +285,7 @@ public final class CombatModule implements CombatService, DamageService {
         Fighter victim=state(dst); DamageHooks hero=Services.find(DamageHooks.class).orElse(null);
         ItemHitHooks items=Services.find(ItemHitHooks.class).orElse(null);
         boolean hooks=hookDepth==0;
-        if(hooks&&hero!=null){hookDepth++;try{raw=hero.before(src,dst,raw,kind);}finally{hookDepth--;}}
+        if(hooks){hookDepth++;try{if(hero!=null)raw=hero.before(src,dst,raw,kind);if(items!=null)raw=items.beforeDamage(src,dst,kind,raw,head);}finally{hookDepth--;}}
         if(!(raw>0)||!Float.isFinite(raw))return false;
         String bonus=switch(kind){case BULLET->"weapon_damage_mult";case MELEE->"melee_damage_mult";case SPIRIT->"spirit_damage_mult";default->"";};
         String resist=switch(kind){case BULLET->"bullet_resist";case MELEE->"melee_resist";case SPIRIT->"spirit_resist";default->"";};

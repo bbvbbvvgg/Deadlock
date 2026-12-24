@@ -1,0 +1,24 @@
+sourceSets {
+    platformTest {
+        java.srcDirs = ['qa/gametest/java']
+        resources.srcDirs = ['qa/gametest/resources']
+        compileClasspath += main.output + main.compileClasspath
+        runtimeClasspath += output + compileClasspath + main.runtimeClasspath
+    }
+}
+loom {
+    mods {
+        deadlockmc { sourceSet sourceSets.main }
+        deadlockmc_platform_test { sourceSet sourceSets.platformTest }
+    }
+    runs {
+        platformGameTest {
+            server()
+            name 'Platform GameTest'
+            source sourceSets.platformTest
+            runDir 'build/platform-gametest'
+            vmArg '-Dfabric-api.gametest'
+            vmArg "-Dfabric-api.gametest.report-file=${layout.buildDirectory.file('platform-gametest/report.xml').get().asFile}"
+        }
+    }
+}

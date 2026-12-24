@@ -31,3 +31,14 @@ processResources {
     inputs.property 'version', project.version
     filesMatching('fabric.mod.json') { expand(version: project.version) }
 }
+
+// Additional test-mod source set only; release JAR never contains test entrypoints or fixture dimension.
+if (providers.gradleProperty('platformGameTest').isPresent()) {
+    apply from: 'qa/platform-gametest.gradle'
+}
+if (providers.gradleProperty('worldGameTest').isPresent()) {
+    if (!file('qa/world-gametest.gradle').isFile()) {
+        throw new GradleException('World GameTest harness is available in the integrated arena branch.')
+    }
+    apply from: 'qa/world-gametest.gradle'
+}

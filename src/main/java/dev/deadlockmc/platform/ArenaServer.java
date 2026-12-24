@@ -99,6 +99,8 @@ public final class ArenaServer implements MatchAccess {
 
     private void stashOnce(ServerPlayerEntity p) {
         UUID id=p.getUuid();if(state.stashes.containsKey(id))return;
+        // Return any carried cursor stack to the old inventory before taking its snapshot.
+        p.closeHandledScreen();
         state.stashes.put(id,PlayerStash.capture(p));
         state.returns.put(id,new SavedMatch.Destination(p.getWorld().getRegistryKey().getValue().toString(),p.getX(),p.getY(),p.getZ(),p.getYaw(),p.getPitch()));
         state.markDirty();PlayerStash.enter(p);
@@ -169,7 +171,7 @@ public final class ArenaServer implements MatchAccess {
         }catch(RuntimeException problem){LOG.error("Arena start failed; rolling back round",problem);stop();return false;}
     }
     @Override public void win(int t){
-        if(state==null||!state.game.win(t))return;state.markDirty();finishTicks=0;announce((t==0?"amber hand":"sapphire flame")+" wins!");for(var p:server.getPlayerManager().getPlayerList())if(member(p)!=null)sync(p);
+        if(state==null||!state.game.win(t))return;state.markDirty();finishTicks=0;announce((t==0?"amber hand":"sapphire flame")+" wins!");for(var p:server.getPlayerManager().getPlayerList())if(member(p)!=null){p.changeGameMode(GameMode.SPECTATOR);sync(p);}
     }
     public void stop(){
         if(state==null)return;
@@ -188,7 +190,7 @@ public final class ArenaServer implements MatchAccess {
         long at=state.game.death(p.getUuid(),attackerId(cause));if(at<0 && !m.down(tick()))return true;
         p.setHealth(Math.max(1,p.getMaxHealth()));p.setAbsorptionAmount(0);p.clearStatusEffects();p.setFireTicks(0);
         p.changeGameMode(GameMode.SPECTATOR);sendToBase(p,m.team());waiting.add(p.getUuid());sync(p);state.markDirty();
-        p.sendMessage(Text.literal("knocked out • respawn in "+Math.max(1,(state.game.member(p.getUuid()).reviveAt()-tick()+19)/20)+"s"),false);
+        p.sendMessage(Text.translatable("ui.deadlockmc.platform.respawn_in",Math.max(1,(state.game.member(p.getUuid()).reviveAt()-tick()+19)/20)),false);
         return false;
     }
     private void advance(MinecraftServer s){
@@ -200,8 +202,10 @@ public final class ArenaServer implements MatchAccess {
             var m=member(p);if(m==null)continue;
             if(waiting.contains(p.getUuid())&&!m.down(tick())){
                 waiting.remove(p.getUuid());p.changeGameMode(GameMode.ADVENTURE);sendToBase(p,m.team());p.setHealth(p.getMaxHealth());p.timeUntilRegen=40;
-                p.sendMessage(Text.literal("respawned"),true);
+                p.sendMessage(Text.translatable("ui.deadlockmc.platform.respawned"),true);
             }
+            if(ticks%20==0 && waiting.contains(p.getUuid()) && m.down(tick()))
+                p.sendMessage(Text.translatable("ui.deadlockmc.platform.respawn_in",Math.max(1,(m.reviveAt()-tick()+19)/20)),true);
             if(ticks%10==0)sync(p);
         }
     }
@@ -211,6 +215,13 @@ public final class ArenaServer implements MatchAccess {
         var m=member(p);PacketByteBuf b=PacketByteBufs.create();
         b.writeBoolean(active());b.writeBoolean(participant(p));b.writeInt(m==null?-1:m.team());b.writeString(m==null?"":m.hero(),48);
         b.writeVarInt(souls(p));b.writeVarInt(level(p));b.writeVarInt(abilityPoints(p));b.writeVarLong(tick());ServerPlayNetworking.send(p,ModsWire.SNAPSHOT,b);
+    }
+    boolean enrolled(LivingEntity e){return member(e)!=null;}
+    boolean openLobby(ServerPlayerEntity p) {
+        if(!ServerPlayNetworking.canSend(p,ModsWire.LOBBY))return false;
+        PacketByteBuf b=PacketByteBufs.create();List<String> ids=heroes().stream().filter(MatchEngine::validHero).limit(128).toList();
+        b.writeVarInt(ids.size());for(String h:ids)b.writeString(h,48);b.writeBoolean(world()!=null);b.writeBoolean(active());b.writeInt(nextTeam());
+        ServerPlayNetworking.send(p,ModsWire.LOBBY,b);return true;
     }
     public String status(){return state==null?"server not ready":"phase="+phase()+" round="+roundId()+" time="+tick()/20+"s amber="+state.game.size(0)+" sapphire="+state.game.size(1)+" winner="+state.game.winner();}
 }

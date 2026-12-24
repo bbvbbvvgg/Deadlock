@@ -14,11 +14,11 @@ public final class WeaponCatalog {
             r.readLine(); String row;
             while((row=r.readLine())!=null) {
                 String[] x=row.split("\t",-1);
-                if(x.length!=26) throw new IllegalArgumentException("weapon columns: "+x.length);
+                if(x.length!=32) throw new IllegalArgumentException("weapon columns: "+x.length);
                 Gun g=new Gun(Gun.key(x[2]),Gun.key(x[1]),i(x,0),x[2],x[3].equals("alt"),
                     d(x,4),d(x,5),i(x,6),d(x,7),d(x,8),i(x,9)==1,d(x,10),d(x,11),d(x,12),
                     i(x,13),i(x,14),d(x,15),i(x,16)==1,i(x,17)==1,i(x,18),d(x,19),d(x,20),d(x,21),d(x,22),d(x,23),d(x,24),
-                    x[25].isBlank()?Set.of():Set.of(x[25].split(",")));
+                    x[25].isBlank()?Set.of():Set.of(x[25].split(",")),d(x,26),d(x,27),d(x,28),d(x,29),d(x,30),d(x,31));
                 Map<String,Gun> table=g.alt()?ALT:PRIMARY;
                 for(String alias: List.of(g.heroId(),g.alias(),"hero"+g.alias(),Integer.toString(g.sourceId()))) table.put(alias,g);
                 if(!g.alt()) ALL.add(g);

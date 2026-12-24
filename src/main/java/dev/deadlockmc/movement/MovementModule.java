@@ -3,6 +3,7 @@ package dev.deadlockmc.movement;
 import dev.deadlockmc.api.MatchAccess;
 import dev.deadlockmc.api.MovementService;
 import dev.deadlockmc.api.HeroCatalog;
+import dev.deadlockmc.api.CombatService;
 import dev.deadlockmc.api.RailService;
 import dev.deadlockmc.api.Services;
 import dev.deadlockmc.api.StatsProvider;
@@ -10,6 +11,7 @@ import dev.deadlockmc.movement.physics.*;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.LivingEntity;
@@ -38,8 +40,8 @@ public final class MovementModule {
     // Existing connections have one overwrite-only mailbox. Receiving more input cannot enqueue more server tasks.
     private static final Map<UUID,AtomicReference<MoveInput>> mail=new ConcurrentHashMap<>();
     private static final class Session {
-        final MovementState state; final ServerPlayerEntity player; final ServerWorld world; final String hero;
-        MoveInput input=MoveInput.NONE; boolean requestedDash; int lastInput,damageTick=-10000; V3 priorPosition;
+        final MovementState state; final TerrainTraversal terrain=new TerrainTraversal(); final ServerPlayerEntity player; final ServerWorld world; final String hero;
+        MoveInput input=MoveInput.NONE; boolean requestedDash,assistedJump; TraversalPose sentPose=TraversalPose.STAND; int lastRailCorrection=-100, lastInput,damageTick=-10000; V3 priorPosition;
         MovementState.Display lastSent; double lastSpeed=Double.NaN; float lastHealth;
         Session(ServerPlayerEntity p,MovementState.Tuning tuning,String hero) {
             player=p;world=p.getServerWorld();state=new MovementState(tuning);this.hero=hero;
@@ -70,6 +72,7 @@ public final class MovementModule {
     public static boolean isSliding(LivingEntity e){var s=sessions.get(e.getUuid());return s!=null&&s.state.sliding();}
     private static boolean requestDash(LivingEntity e){
         if(!match.active()||!match.participant(e)||!e.isAlive()||e.getWorld()!=match.world())return false;
+        if(StatsProvider.get(e,"dash_locked")>0||stunned(e))return false;
         if(e instanceof ServerPlayerEntity){
             Session s=sessions.get(e.getUuid());if(s==null||s.requestedDash||!s.state.canDash(e.isOnGround()))return false;
             s.requestedDash=true;return true;
@@ -86,6 +89,7 @@ public final class MovementModule {
         V3 v=V3.wish(e.getYaw(),1,0).mul(.85*t.dashScale()).withY(e.getVelocity().y);
         e.setVelocity(mc(v));e.velocityModified=true;return true;
     }
+    private static boolean stunned(LivingEntity e){return StatsProvider.get(e,"stunned")>0||Services.find(CombatService.class).map(c->c.isStunned(e)).orElse(false);}
     public static void registerRail(ServerWorld w,String id,int team,double[][] positions){
         Objects.requireNonNull(w);Objects.requireNonNull(positions);
         if(positions.length>512)throw new IllegalArgumentException("rail too large");
@@ -108,15 +112,14 @@ public final class MovementModule {
     private static MovementState.Tuning tuning(LivingEntity p,String hero){
         return new MovementState.Tuning(baseStamina(hero)+(int)Math.round(StatsProvider.get(p,"stamina")),
             (int)Math.round(100/bound(1+StatsProvider.get(p,"stamina_regen_mult"),.25,4)),
-            1+StatsProvider.get(p,"dash_distance_mult"),1+StatsProvider.get(p,"move_speed_mult"));
+            1+StatsProvider.get(p,"dash_distance_mult"),1+StatsProvider.get(p,"move_speed_mult"),1+StatsProvider.get(p,"slide_mult"));
     }
     private static void tick(MinecraftServer server){
         for(ServerPlayerEntity p:server.getPlayerManager().getPlayerList()){
             UUID id=p.getUuid();
             // Always consume the newest sample, including when outside a match; stale actions never replay later.
             var slot=mail.get(id);MoveInput newest=slot==null?null:slot.getAndSet(null);
-            if(!match.active()||!match.participant(p)||match.world()!=p.getServerWorld()||!p.isAlive()||p.isSpectator()||
-                p.hasVehicle()||p.isFallFlying()||p.isTouchingWater()||p.isInLava()||p.isSleeping()){
+            if(!match.active()||!match.participant(p)||match.world()!=p.getServerWorld()||!p.isAlive()||p.isSpectator()){
                 remove(id);continue;
             }
             String hero=match.hero(p);MovementState.Tuning t=tuning(p,hero);Session s=sessions.get(id);
@@ -124,6 +127,14 @@ public final class MovementModule {
                 remove(id);s=new Session(p,t,hero);sessions.put(id,s);
             }
             if(newest!=null){s.input=newest;s.lastInput=p.age;}else if(p.age-s.lastInput>8)s.input=MoveInput.NONE;
+            if(p.hasVehicle()||p.isFallFlying()||p.isTouchingWater()||p.isInLava()||p.isSleeping()){
+                // Suppress traversal without granting a fresh meter when someone steps in/out of water.
+                s.terrain.reset();s.state.interrupt(true);s.input=MoveInput.NONE;
+                s.state.step(MoveInput.NONE,new MovementState.Surface(vec(p.getPos()),V3.ZERO,p.getYaw(),false,V3.ZERO,0,false,false,0,match.team(p)),t,List.of());
+                s.priorPosition=vec(p.getPos());s.lastSpeed=Double.NaN;
+                var attr=p.getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED);if(attr!=null)attr.removeModifier(SPEED_ID);
+                sendState(p,s,MovementState.Action.NONE);continue;
+            }
             tickOne(p,s,t);
         }
     }
@@ -138,8 +149,9 @@ public final class MovementModule {
         if(hit)s.damageTick=p.age;
         // Modifier is temporary, unique to this module and removed on exit, respawn, dimension switch, or shutdown.
         // On taking damage only the movement bonus is slowed, never the player's unmodified base speed.
-        double bonus=.27+StatsProvider.get(p,"move_speed_mult");
-        double speed=bound(bonus>0&&p.age-s.damageTick<25?bonus*.8:bonus,-.65,1.3);
+        boolean cc=stunned(p);boolean noDash=cc||StatsProvider.get(p,"dash_locked")>0;
+        double bonus=.27+StatsProvider.get(p,"move_speed_mult")+(p.isSprinting()?StatsProvider.get(p,"sprint_speed_mult"):0);
+        double speed=cc?-.97:bound(bonus>0&&p.age-s.damageTick<25?bonus*.8:bonus,-.65,1.55);
         if(Double.compare(speed,s.lastSpeed)!=0){
             var attr=p.getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED);
             if(attr!=null){attr.removeModifier(SPEED_ID);attr.addTemporaryModifier(new EntityAttributeModifier(SPEED_ID,"Deadlock traversal",speed,EntityAttributeModifier.Operation.MULTIPLY_BASE));}
@@ -155,22 +167,53 @@ public final class MovementModule {
             if(floor.getType()==HitResult.Type.BLOCK)slope=bound(p.getY()-floor.getPos().y,-.65,.65);
         }
         MoveInput in=s.requestedDash?new MoveInput(s.input.keys()|MoveInput.DASH,s.input.forward(),s.input.strafe()):s.input;s.requestedDash=false;
+        if(cc){s.state.interrupt(true);in=MoveInput.NONE;}else if(noDash){s.state.interrupt(false);in=new MoveInput(in.keys()&~MoveInput.DASH,in.forward(),in.strafe());}
+        TerrainTraversal.Assist assist=s.terrain.visit(p,in,cc||hit||s.state.mode()!=MovementState.Mode.NORMAL);
+        if(!in.held(MoveInput.JUMP))s.assistedJump=false;
+        if(assist!=null)s.assistedJump=true;
+        if(s.assistedJump)in=new MoveInput(in.keys()&~MoveInput.JUMP,in.forward(),in.strafe());
         var result=s.state.step(in,new MovementState.Surface(pos,vel,p.getYaw(),support,wall,slope,
             s.state.mode()!=MovementState.Mode.RAIL&&block,hit,measured,match.team(p)),t,railWorlds.getOrDefault(world,Collections.emptyMap()).values());
+        if(assist!=null&&result.railFeet()==null&&result.impulse()==null){
+            result=new MovementState.Result(assist.impulse(),null,assist.action());p.fallDistance=0;
+        }
         if(result.railFeet()!=null){
+            s.terrain.reset();
             V3 delta=result.railFeet().sub(pos);
             if(delta.lengthSq()>12||!clearSweep(world,p,delta)){
                 s.state.abortRail();sendVelocity(p,new V3(0,-.08,0));sendState(p,s,MovementState.Action.INTERRUPTED);return;
             }
-            Vec3d next=mc(result.railFeet());
-            // Only scripted rail travel uses position correction; normal dashes/jumps are server-confirmed vanilla velocity.
-            p.networkHandler.requestTeleport(next.x,next.y,next.z,p.getYaw(),p.getPitch());
+            boolean correction=result.action()==MovementState.Action.ATTACH||result.action()==MovementState.Action.END_RAIL
+                    ||(delta.length()>2.15&&p.age-s.lastRailCorrection>=12);
+            if(correction){
+                Vec3d next=mc(result.railFeet());
+                p.networkHandler.requestTeleport(next.x,next.y,next.z,p.getYaw(),p.getPitch());
+                s.lastRailCorrection=p.age;
+                if(result.impulse()!=null)sendVelocity(p,result.impulse());
+            }else{
+                // Smooth normal cable travel. Teleporting every tick would starve confirmation on real network latency.
+                sendVelocity(p,delta.length()>1.95?delta.unit().mul(1.95):delta);
+            }
             p.fallDistance=0;
-        }
-        if(result.impulse()!=null)sendVelocity(p,result.impulse());
+        }else if(result.impulse()!=null)sendVelocity(p,result.impulse());
+        if(Boolean.getBoolean("deadlockmc.qaMovement")&&result.action()!=MovementState.Action.NONE)
+            org.slf4j.LoggerFactory.getLogger("DeadlockMovementQA").info("action={} t={} x={} y={} z={} stamina={} mode={}",result.action(),p.age,p.getX(),p.getY(),p.getZ(),s.state.display(result.action()).charge100(),s.state.mode());
         if(result.action()==MovementState.Action.WALL_JUMP||result.action()==MovementState.Action.AIR_JUMP||result.action()==MovementState.Action.DASH_JUMP)
             p.fallDistance=0;
         sendState(p,s,result.action());
+        TraversalPose pose=switch(s.state.mode()){
+            case DASH->TraversalPose.DASH;case SLIDE->TraversalPose.SLIDE;case RAIL->TraversalPose.ZIP;
+            default->s.terrain.climbing()?TraversalPose.CLIMB:s.terrain.mantling()?TraversalPose.MANTLE:TraversalPose.STAND;
+        };
+        if(pose!=s.sentPose||(pose!=TraversalPose.STAND&&p.age%15==0)){
+            s.sentPose=pose;
+            sendPose(p,p,pose);
+            for(ServerPlayerEntity watcher:PlayerLookup.tracking(p))if(watcher!=p)sendPose(watcher,p,pose);
+        }
+    }
+    private static void sendPose(ServerPlayerEntity recipient,ServerPlayerEntity subject,TraversalPose pose){
+        if(!ServerPlayNetworking.canSend(recipient,MovementIds.POSE))return;
+        var b=PacketByteBufs.create();b.writeVarInt(subject.getId());b.writeByte(pose.ordinal());ServerPlayNetworking.send(recipient,MovementIds.POSE,b);
     }
     private static boolean clearSweep(ServerWorld world,ServerPlayerEntity p,V3 delta){
         int n=Math.max(1,(int)Math.ceil(delta.length()/.24));if(n>18)return false;
@@ -189,11 +232,11 @@ public final class MovementModule {
         p.setVelocity(mc(v));p.velocityModified=true;p.networkHandler.sendPacket(new EntityVelocityUpdateS2CPacket(p));
     }
     private static void sendState(ServerPlayerEntity p,Session s,MovementState.Action action){
-        var d=s.state.display(action);if(action==MovementState.Action.NONE&&p.age%4!=0&&s.lastSent!=null&&d.mode()==s.lastSent.mode())return;
+        var d=s.state.display(action);if(action==MovementState.Action.NONE&&p.age%4!=0&&s.lastSent!=null&&d.mode()==s.lastSent.mode()&&d.jumpWindow()==s.lastSent.jumpWindow())return;
         if(d.equals(s.lastSent)&&p.age%40!=0)return;
         s.lastSent=d;
         if(!ServerPlayNetworking.canSend(p,MovementIds.STATE))return;
         var b=PacketByteBufs.create();b.writeByte(d.mode().ordinal());b.writeShort(d.charge100());b.writeByte(d.capacity());
-        b.writeVarInt(d.boostCooldown());b.writeByte(d.action().ordinal());ServerPlayNetworking.send(p,MovementIds.STATE,b);
+        b.writeVarInt(d.boostCooldown());b.writeByte(d.action().ordinal());b.writeBoolean(d.jumpWindow());ServerPlayNetworking.send(p,MovementIds.STATE,b);
     }
 }

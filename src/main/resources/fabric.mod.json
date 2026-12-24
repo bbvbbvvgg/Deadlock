@@ -23,6 +23,10 @@
     {
       "config": "deadlockmc.movement.client.mixins.json",
       "environment": "client"
+    },
+    {
+      "config": "deadlockmc.heroes.client.mixins.json",
+      "environment": "client"
     }
   ]
 }

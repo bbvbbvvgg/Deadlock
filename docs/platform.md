@@ -4,6 +4,8 @@
 
 ## Play
 
+Press **F6** or use `/deadlock` to open the server-backed hero draft. Choose a hero with arrows/scroll, cycle the team button, then enter the match. English and Russian are supported.
+
 - `/deadlock heroes` lists actual playable kits, with clickable names. A catalog entry is not a playable kit unless its module exposes it.
 - `/deadlock play abrams` starts a solo match or joins a running one. You do not need to be an operator for this command. A new human can replace an AI teammate on a full side. Current human team counts determine auto assignment.
 - To pick sides before a duel: `/deadlock join amber abrams` and `/deadlock join sapphire kelvin`, then host `/deadlock start` or either participant `/deadlock play <chosen hero>`.
@@ -25,3 +27,7 @@ On a machine with a Java 17/21 JDK, `./gradlew test build` (Windows: `gradlew.ba
 ## Isolation and persistence
 
 Inventory/armor/offhand, selection, status effects, HP, XP, game mode, hunger and return coordinates are stashed in the world's local persistent state when entering play. The arena uses adventure movement; a downed hero spectates until respawn. Saved data is per Minecraft server, does not traverse unrelated saves, and is never transmitted to GitHub. On disconnect stashes stay in the save; on round finish the former player is restored at next login. Save/teleport operations are not a transactional storage engine: use a disposable save or backup before alpha testing.
+
+## Standalone platform integration smoke
+
+`./gradlew -PplatformGameTest runPlatformGameTest` launches Fabric’s headless GameTest server with a **test-only flat dimension**, entirely separate from the actual city/AI gameplay test. Run on the standalone platform branch. The release JAR contains neither the smoke test nor its test dimension.
