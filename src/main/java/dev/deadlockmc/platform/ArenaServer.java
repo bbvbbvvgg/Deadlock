@@ -221,6 +221,19 @@ public final class ArenaServer implements MatchAccess {
         var m=member(p);PacketByteBuf b=PacketByteBufs.create();
         b.writeBoolean(active());b.writeBoolean(participant(p));b.writeInt(m==null?-1:m.team());b.writeString(m==null?"":m.hero(),48);
         b.writeVarInt(souls(p));b.writeVarInt(level(p));b.writeVarInt(abilityPoints(p));b.writeVarLong(tick());ServerPlayNetworking.send(p,ModsWire.SNAPSHOT,b);
+        if(!ServerPlayNetworking.canSend(p,ModsWire.HUD))return;
+        boolean scoped=m!=null&&phase()!=MatchEngine.Phase.LOBBY&&world()!=null&&p.getWorld()==world();
+        PacketByteBuf h=PacketByteBufs.create();h.writeBoolean(scoped);
+        if(scoped){
+            h.writeVarLong(tick());h.writeVarInt(m.team());h.writeVarInt(state.game.winner()+1);h.writeVarLong(respawnTicksRemaining(p));
+            h.writeVarInt(m.kills());h.writeVarInt(m.deaths());
+            for(int t=0;t<2;t++){
+                int k=0,alive=0;for(var q:state.game.members()){if(t!=q.team())continue;
+                    k+=q.kills();Entity e=world().getEntity(q.id());if(!q.down(tick())&&e!=null&&e.isAlive())alive++;}
+                h.writeVarInt(k);h.writeVarInt(alive);h.writeVarInt(state.game.size(t));
+            }
+        }
+        ServerPlayNetworking.send(p,ModsWire.HUD,h);
     }
     boolean enrolled(LivingEntity e){return member(e)!=null;}
     boolean openLobby(ServerPlayerEntity p) {

@@ -12,5 +12,11 @@
   "ui.deadlockmc.platform.play": "Начать матч",
   "ui.deadlockmc.platform.join": "Войти в матч",
   "ui.deadlockmc.platform.respawn_in": "возврат на базу через %s сек.",
-  "ui.deadlockmc.platform.respawned": "снова в строю"
+  "ui.deadlockmc.platform.respawned": "снова в строю",
+  "ui.deadlockmc.platform.king": "ТАЙНЫЙ КОРОЛЬ",
+  "ui.deadlockmc.platform.king_short": "КОРОЛЬ",
+  "ui.deadlockmc.platform.arch": "ПРАМАТЕРЬ",
+  "ui.deadlockmc.platform.arch_short": "ПРАМАТЬ",
+  "ui.deadlockmc.platform.victory": "ПОБЕДА",
+  "ui.deadlockmc.platform.defeat": "ПОРАЖЕНИЕ"
 }

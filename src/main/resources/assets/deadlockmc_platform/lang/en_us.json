@@ -12,5 +12,11 @@
   "ui.deadlockmc.platform.play": "Start match",
   "ui.deadlockmc.platform.join": "Join match",
   "ui.deadlockmc.platform.respawn_in": "respawning at base in %ss",
-  "ui.deadlockmc.platform.respawned": "back in the fight"
+  "ui.deadlockmc.platform.respawned": "back in the fight",
+  "ui.deadlockmc.platform.king": "HIDDEN KING",
+  "ui.deadlockmc.platform.king_short": "KING",
+  "ui.deadlockmc.platform.arch": "ARCHMOTHER",
+  "ui.deadlockmc.platform.arch_short": "ARCH",
+  "ui.deadlockmc.platform.victory": "VICTORY",
+  "ui.deadlockmc.platform.defeat": "DEFEAT"
 }
