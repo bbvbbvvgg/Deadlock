@@ -1,7 +1,7 @@
 {
   "required": true,
   "minVersion": "0.8",
-  "package": "dev.deadlockmc.movement.client",
+  "package": "dev.deadlockmc.movement.client.mixin",
   "compatibilityLevel": "JAVA_17",
   "client": ["ShoulderCameraMixin","PlayerTraversalPoseMixin","ShoulderReticleMixin"],
   "injectors": {"defaultRequire": 1}
