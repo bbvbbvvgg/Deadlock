@@ -12,6 +12,7 @@ public final class ShopBuild {
         static Quote no(String why){return new Quote(false,0,List.of(),why);}
     }
     private final Catalog catalog;
+    final EggProgress egg=new EggProgress();
     private final LinkedHashMap<String,Integer> owned=new LinkedHashMap<>();
     private final Map<String,Long> cooldown=new HashMap<>();
     private final Map<String,Double> stats=new HashMap<>();
@@ -25,7 +26,7 @@ public final class ShopBuild {
     public void cooldown(String id,long until){if(catalog.find(id)!=null)cooldown.put(id,until);}
     public List<String> actives(){return ids().stream().filter(k->catalog.find(k).active()).toList();}
     public static int slots(int walkers){return BASE+Math.max(0,Math.min(FLEX,walkers));}
-    public double stat(String key){return stats.getOrDefault(key,0d);}
+    public double stat(String key){return stats.getOrDefault(key,0d)+egg.value(key);}
     public int invested(Catalog.Category c){return owned.keySet().stream().map(catalog::find).filter(i->i.category()==c).mapToInt(Item::cost).sum();}
     public void closeVisit(){owned.replaceAll((id,old)->catalog.find(id).cost()/2);}
     private void collect(Item i,Set<String> consume){for(String child:i.components()) {if(owned.containsKey(child))consume.add(child);else collect(catalog.find(child),consume);}}
@@ -44,13 +45,15 @@ public final class ShopBuild {
         // Old components cannot launder their discounted resale price through an instant upgrade/undo.
         int refundable=q.cost; long cd=cooldown.getOrDefault(i.id(),0L);
         for(String child:q.consumed){refundable+=owned.remove(child);cd=Math.max(cd,cooldown.getOrDefault(child,0L));}
-        owned.put(i.id(),Math.min(i.cost(),refundable));if(cd>0)cooldown.put(i.id(),cd);refresh();return q;
+        if(i.id().equals(EggProgress.ID))egg.start();owned.put(i.id(),Math.min(i.cost(),refundable));if(cd>0)cooldown.put(i.id(),cd);refresh();return q;
     }
-    public int sell(String requested,boolean near){Item i=catalog.find(requested);if(i==null||!near||!owns(i.id()))return -1;int value=owned.remove(i.id());refresh();return value;}
+    public int sell(String requested,boolean near){Item i=catalog.find(requested);if(i==null||!near||!owns(i.id()))return -1;int value=owned.remove(i.id());if(i.id().equals(EggProgress.ID))egg.discard();refresh();return value;}
+    int hatch(long clock,java.util.function.IntUnaryOperator random){if(!owns(EggProgress.ID)||!egg.owned)return 0;
+        int out=egg.hatch(clock,random);owned.remove(EggProgress.ID);refresh();return out;}
     public void restore(List<Held> entries,Map<String,Long> deadlines){owned.clear();cooldown.clear();for(Held h:entries){
         Item i=catalog.find(h.id);if(i==null||owns(i.id())||owned.size()>=BASE+FLEX||(i.active()&&actives().size()>=ACTIVES))continue;
         owned.put(i.id(),Math.max(i.cost()/2,Math.min(i.cost(),h.refund)));
-    } deadlines.forEach((s,t)->{if(t!=null&&t>0&&catalog.find(s)!=null)cooldown.put(s,t);});refresh();}
+    } if(owns(EggProgress.ID))egg.start();else egg.discard();deadlines.forEach((s,t)->{if(t!=null&&t>0&&catalog.find(s)!=null)cooldown.put(s,t);});refresh();}
     private void refresh(){stats.clear();for(String id:owned.keySet())ItemStats.contribute(stats,catalog.find(id));
         for(Catalog.Category c:Catalog.Category.values())ItemStats.invest(stats,c,invested(c));}
 }

@@ -86,6 +86,9 @@ final class Effects {
         }
         final LivingEntity b=t;
         switch(act){
+        case EGG -> {var bld=r.build(a);long generation=bld.egg.generation;Vec3d start=a.getPos();int chan=ticks(i,"AbilityChannelTime",2);
+            later(chan,()->{if(!r.member(a)||bld.egg.generation!=generation||!bld.owns(EggProgress.ID)||a.squaredDistanceTo(start)>1||value(a,"stunned")>0)return;
+                int payout=bld.hatch(now(),n->a.getRandom().nextInt(n));if(payout>0){r.game.addSouls(a,payout);r.dirty();particles(a.getPos(),true,12);}});cd=chan;}
         case BARRIER -> shield(a,i.number("CombatBarrier",200),ticks(i,"BarrierDuration",4));
         case WARD -> {dur=ticks(i,"BuffDuration",6);shield(t,i.number("GuardianWardCombatBarrier",i.number("CombatBarrier",250)),dur);buff(t,id,"move_speed_mult",i.number("BonusMoveSpeed",2)/7,dur,false);if(t!=a)cd=(int)(cd*(1-i.number("CooldownReductionPctOnOthers",50)/100));}
         case RITE -> {int total=ticks(i,"RegenDuration",20);long start=now();double per=i.number("TotalHealthRegen",300)/40/(total/20d);buff(t,id,"sprint_speed_mult",i.number("BonusSprintSpeed",2)/7,total,false);periodic(total,20,()->{if(valid(b)&&r.lastCombat(b)<=start)heal(b,per);});}
@@ -137,7 +140,7 @@ final class Effects {
                 if(id.equals("upgrade_hollow_point_rounds")&&a.getHealth()>a.getMaxHealth()*i.number("LifeThreshold",65)/100)out+=hp*i.number("BaseAttackDamagePercent",35)/100;
                 if(head&&i.tuning().containsKey("HeadShotBonusDamage")&&proc(a,id,i.cooldown()))out+=i.number("HeadShotBonusDamage",45)/40;
             }
-        }return (float)Math.min(10000,out);
+        }if(r.build(a).owns(EggProgress.ID))out*=1+r.catalog.find(EggProgress.ID).number("OutgoingDamagePenaltyPercent",-12)/100;return (float)Math.min(10000,out);
     }
     void knockedOut(LivingEntity who){
         if(who==null||!r.ready()||who.getWorld()!=r.game.world()||r.game.hero(who).isBlank())return;

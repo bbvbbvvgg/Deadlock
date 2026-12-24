@@ -60,7 +60,7 @@ final class ShopRuntime implements ItemService, StatsProvider, ItemHitHooks {
     void tick(){if(!ready()){if(arena!=null){clearTransient();arena=null;db=null;}return;}state();fx.tick();
         if(game.tick()%5!=0)return;
         for(var a:game.participants()){if(!member(a))continue;ShopBuild b=build(a);boolean near=near(a);visit(a,near);
-            if(game.tick()%20==0){double regen=b.stat("health_regen")+(game.tick()-lastCombat(a)>100?b.stat("ooc_regen"):0);
+            if(game.tick()%20==0){if(b.egg.owned){b.egg.advance(20);dirty();}double regen=b.stat("health_regen")+(game.tick()-lastCombat(a)>100?b.stat("ooc_regen"):0);
                 if(b.owns("upgrade_chonky")){var f=catalog.find("fortitude");if(game.tick()-lastHurt.getOrDefault(a.getUuid(),-200L)>=Effects.ticks(f,"RestoreDelay",10))regen+=a.getMaxHealth()*f.number("HealLifePercentOutOfCombat",2.25)/100;}
                 if(regen>0)fx.heal(a,regen);
                 if(!(a instanceof ServerPlayerEntity))setSpeed(a,value(a,"move_speed_mult"));}
