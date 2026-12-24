@@ -28,7 +28,7 @@ public final class ClientCombatModule {
         if(!ClientPlayNetworking.canSend(CombatWire.INTENT))return;
         var b=PacketByteBufs.create();b.writeByte(intent);ClientPlayNetworking.send(CombatWire.INTENT,b);
     }
-    private static void reset(){display=null;sent=-1;lease=0;q=false;wasActive=false;impact=-1;kickTick=-10;}
+    private static void reset(){ClientCombatVisual.reset();display=null;sent=-1;lease=0;q=false;wasActive=false;impact=-1;kickTick=-10;}
     public static void initClient(){
         reload=bind("reload",GLFW.GLFW_KEY_R);melee=bind("melee",GLFW.GLFW_KEY_V);
         parry=bind("parry",GLFW.GLFW_KEY_G);alt=bind("alternate",GLFW.GLFW_KEY_X);
@@ -42,10 +42,15 @@ public final class ClientCombatModule {
             var next=new Display(b.readString(64),b.readVarInt(),b.readVarInt(),b.readVarInt(),b.readVarInt(),b.readBoolean(),b.readBoolean());
             mc.execute(()->display=next);
         });
+        ClientPlayNetworking.registerGlobalReceiver(CombatWire.POSE,(mc,h,b,response)->{
+            int id=b.readVarInt(),pose=b.readUnsignedByte(),duration=b.readVarInt();
+            mc.execute(()->ClientCombatVisual.event(id,pose,duration));
+        });
         ClientPlayNetworking.registerGlobalReceiver(CombatWire.TRAIL,(mc,h,b,response)->{
-            double x=b.readDouble(),y=b.readDouble(),z=b.readDouble();float dx=b.readFloat(),dy=b.readFloat(),dz=b.readFloat();int style=b.readUnsignedByte();
+            double x=b.readDouble(),y=b.readDouble(),z=b.readDouble();float dx=b.readFloat(),dy=b.readFloat(),dz=b.readFloat();int style=b.readUnsignedByte(),id=b.readVarInt();boolean fresh=b.readBoolean();
             mc.execute(()->{
                 if(mc.world==null||mc.player==null||!Double.isFinite(x+y+z+dx+dy+dz))return;
+                if(fresh)ClientCombatVisual.event(id,ClientCombatVisual.FIRE,4);
                 double len=Math.sqrt(dx*dx+dy*dy+dz*dz);int n=Math.max(2,Math.min(14,(int)(len*.64)));
                 var type=switch(style){case 1->net.minecraft.particle.ParticleTypes.ELECTRIC_SPARK;case 2->net.minecraft.particle.ParticleTypes.WAX_OFF;case 3->net.minecraft.particle.ParticleTypes.END_ROD;default->net.minecraft.particle.ParticleTypes.CRIT;};
                 for(int j=1;j<=n;j++){double f=(double)j/n;mc.world.addParticle(type,x+dx*f,y+dy*f,z+dz*f,0,0,0);}
@@ -85,6 +90,11 @@ public final class ClientCombatModule {
             String line=d.ammo()+" / "+d.cap();ctx.drawTextWithShadow(c.textRenderer,line,left+4,top+2,d.ammo()==0?0xffff6565:0xfff3e5b3);
             String detail=d.stunned()?"×  stun":d.charging()?"››  melee":d.reload()>0?"↻  "+seconds(d.reload()):d.parry()>0?"◈  "+seconds(d.parry()):d.name();
             ctx.drawTextWithShadow(c.textRenderer,detail,left+4,top+12,0xffbbcad6);
+            if(!c.options.getPerspective().isFirstPerson()){
+                int size=tick-kickTick<=1?5:3;
+                ctx.fill(x-1,y-1,x+2,y+2,0xaa192225);ctx.fill(x,y,x+1,y+1,0xfff0eed8);
+                ctx.fill(x-size-2,y,x-size,y+1,0xccf0eed8);ctx.fill(x+size+1,y,x+size+3,y+1,0xccf0eed8);
+            }
             int age=tick-impactTick;
             if(impact>0&&age<6){int col=impact==2?0xffffa53a:impact>=3?0xff67e8ed:0xfff9f4dc;
                 ctx.fill(x-6,y-6,x-3,y-5,col);ctx.fill(x+3,y-6,x+6,y-5,col);ctx.fill(x-6,y+5,x-3,y+6,col);ctx.fill(x+3,y+5,x+6,y+6,col);}
