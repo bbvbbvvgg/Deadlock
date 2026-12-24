@@ -31,7 +31,7 @@ public final class CombatModule implements CombatService, DamageService {
     private boolean running;
     // All callbacks below execute on the game thread. Keep one bridge per loaded mod, reset at session boundaries.
     private int hookDepth;
-    private CombatModule(MatchAccess match){this.match=match;}
+    CombatModule(MatchAccess match){this.match=match;}
     public static void initServer(MatchAccess match){
         CombatModule c=new CombatModule(match);Services.register(CombatService.class,c);Services.register(DamageService.class,c);
         ServerPlayNetworking.registerGlobalReceiver(CombatWire.INTENT,(server,player,handler,in,response)->{
@@ -70,7 +70,7 @@ public final class CombatModule implements CombatService, DamageService {
         return s;
     }
     private long time(){return match.tick();}
-    public boolean isStunned(LivingEntity e){if(!actor(e))return false;Fighter f=states.get(e.getUuid());return (f!=null&&f.clock.stunned(time()))||stat(e,"stunned")>0;}
+    @Override public boolean isStunned(LivingEntity e){if(!actor(e))return false;Fighter f=states.get(e.getUuid());return (f!=null&&f.clock.stunned(time()))||stat(e,"stunned")>0;}
     private void intent(ServerPlayerEntity p,int action){
         if(!actor(p)||!match.participant(p))return;
         if(action!=CombatWire.CANCEL&&action!=CombatWire.RELEASE&&isStunned(p))return;
@@ -214,7 +214,7 @@ public final class CombatModule implements CombatService, DamageService {
         Fighter victim=state(dst); DamageHooks hero=Services.find(DamageHooks.class).orElse(null);
         ItemHitHooks items=Services.find(ItemHitHooks.class).orElse(null);
         boolean hooks=hookDepth==0;
-        if(hooks&&hero!=null){hookDepth++;try{raw=hero.before(src,dst,raw,kind);}finally{hookDepth--;}}
+        if(hooks){hookDepth++;try{if(hero!=null)raw=hero.before(src,dst,raw,kind);if(items!=null)raw=items.beforeDamage(src,dst,kind,raw,head);}finally{hookDepth--;}}
         if(!(raw>0)||!Float.isFinite(raw))return false;
         String bonus=switch(kind){case BULLET->"weapon_damage_mult";case MELEE->"melee_damage_mult";case SPIRIT->"spirit_damage_mult";default->"";};
         String resist=switch(kind){case BULLET->"bullet_resist";case MELEE->"melee_resist";case SPIRIT->"spirit_resist";default->"";};

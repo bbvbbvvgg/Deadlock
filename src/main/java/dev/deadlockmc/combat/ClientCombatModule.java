@@ -70,7 +70,7 @@ public final class ClientCombatModule {
         HudRenderCallback.EVENT.register((ctx,dt)->{
             var c=MinecraftClient.getInstance();var d=display;
             if(!active(c)||d==null||c.options.hudHidden||c.currentScreen!=null)return;
-            int w=c.getWindow().getScaledWidth(),h=c.getWindow().getScaledHeight(),x=w/2,y=h/2;
+            int w=c.getWindow().getScaledWidth(),h=c.getWindow().getScaledHeight(),x=Math.round(w*dev.deadlockmc.api.ClientAim.x()),y=Math.round(h*dev.deadlockmc.api.ClientAim.y());
             int top=h-50,left=Math.max(2,w-100); // Compact, bottom right, above the hotbar.
             ctx.fill(left,top,w-3,top+22,0xbb141923);
             String line=d.ammo()+" / "+d.cap();ctx.drawTextWithShadow(c.textRenderer,line,left+4,top+2,d.ammo()==0?0xffff6565:0xfff3e5b3);

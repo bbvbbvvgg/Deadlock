@@ -1,0 +1,4 @@
+# Opt-in live combat QA
+Not included in production jar. The fixture uses Fabric GameTest, a disposable real ServerWorld and ordinary no-AI Minecraft entities as probes. Only the roster and teams are fixture data. Hits are processed by production CombatModule (its actual collision, invulnerability, custom damage type, server cooldowns and server clock). No client screenshot or PvP latency claim is implied.
+
+To run from a disposable checkout, use scripts/run-combat-gametest.sh. The script stages a clean test project in a newly allocated temporary directory. It does not modify an existing world or accept an EULA file on your behalf. Do not copy test classes to src/main. Requires the project's Gradle/JDK/dependency cache, network during first setup, and the normal Minecraft development license obligations.
