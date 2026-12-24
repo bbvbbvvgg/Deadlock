@@ -1,0 +1,88 @@
+package dev.deadlockmc.combat;
+
+import dev.deadlockmc.api.ClientState;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.event.client.player.ClientPreAttackCallback;
+import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.util.InputUtil;
+import org.lwjgl.glfw.GLFW;
+
+@Environment(EnvType.CLIENT)
+public final class ClientCombatModule {
+    private static KeyBinding reload,melee,parry,alt;
+    private static int sent=-1,lease,tick,impact=-1,impactTick,kickTick=-10;
+    private static boolean q,wasActive;
+    private record Display(String name,int ammo,int cap,int reload,int parry,boolean charging,boolean stunned){}
+    private static Display display;
+    private static KeyBinding bind(String name,int code){return KeyBindingHelper.registerKeyBinding(new KeyBinding("key.deadlockmc.combat."+name,InputUtil.Type.KEYSYM,code,"category.deadlockmc.combat"));}
+    private static boolean active(MinecraftClient c){return c.player!=null&&c.world!=null&&c.player.isAlive()&&!c.player.isSpectator()&&ClientState.get().active()&&ClientState.get().participating();}
+    private static void send(int intent){
+        if(!ClientPlayNetworking.canSend(CombatWire.INTENT))return;
+        var b=PacketByteBufs.create();b.writeByte(intent);ClientPlayNetworking.send(CombatWire.INTENT,b);
+    }
+    private static void reset(){display=null;sent=-1;lease=0;q=false;wasActive=false;impact=-1;kickTick=-10;}
+    public static void initClient(){
+        reload=bind("reload",GLFW.GLFW_KEY_R);melee=bind("melee",GLFW.GLFW_KEY_V);
+        parry=bind("parry",GLFW.GLFW_KEY_G);alt=bind("alternate",GLFW.GLFW_KEY_X);
+        ClientPreAttackCallback.EVENT.register((mc,p,clicks)->{
+            if(!active(mc)||mc.currentScreen!=null)return false;
+            if(clicks>0&&!alt.isPressed()){send(CombatWire.PRIMARY);sent=CombatWire.PRIMARY;lease=tick+6;}
+            return true; // Only consume vanilla mining/melee inside the active match.
+        });
+        ClientPlayConnectionEvents.DISCONNECT.register((h,c)->reset());
+        ClientPlayNetworking.registerGlobalReceiver(CombatWire.STATE,(mc,h,b,response)->{
+            var next=new Display(b.readString(64),b.readVarInt(),b.readVarInt(),b.readVarInt(),b.readVarInt(),b.readBoolean(),b.readBoolean());
+            mc.execute(()->display=next);
+        });
+        ClientPlayNetworking.registerGlobalReceiver(CombatWire.IMPACT,(mc,h,b,response)->{
+            int code=b.readUnsignedByte();mc.execute(()->{
+                if(!active(mc))return;
+                if(code==5){
+                    if(kickTick!=tick){kickTick=tick;mc.player.setPitch(Math.max(-89f,mc.player.getPitch()-.28f));}
+                }else{impact=code;impactTick=tick;}
+            });
+        });
+        ClientTickEvents.END_CLIENT_TICK.register(c->{
+            tick++;boolean in=active(c);
+            if(!in||c.currentScreen!=null||!c.isWindowFocused()){
+                if(wasActive){send(CombatWire.CANCEL);sent=-1;q=false;wasActive=false;}
+                while(reload.wasPressed()){}while(parry.wasPressed()){}while(melee.wasPressed()){}while(alt.wasPressed()){}
+                if(!in)display=null;return;
+            }
+            wasActive=true;
+            int mode=alt.isPressed()?CombatWire.ALT:c.options.attackKey.isPressed()?CombatWire.PRIMARY:CombatWire.RELEASE;
+            if(mode!=sent||(mode!=CombatWire.RELEASE&&tick>=lease)){send(mode);sent=mode;lease=tick+6;}
+            if(reload.wasPressed())send(CombatWire.RELOAD);
+            if(parry.wasPressed())send(CombatWire.PARRY);
+            boolean pressed=melee.isPressed(),edge=melee.wasPressed();
+            if(!q&&(pressed||edge))send(CombatWire.PRESS_MELEE);
+            if((q||edge)&&!pressed)send(CombatWire.RELEASE_MELEE);
+            q=pressed;
+        });
+        HudRenderCallback.EVENT.register((ctx,dt)->{
+            var c=MinecraftClient.getInstance();var d=display;
+            if(!active(c)||d==null||c.options.hudHidden||c.currentScreen!=null)return;
+            int w=c.getWindow().getScaledWidth(),h=c.getWindow().getScaledHeight(),x=w/2,y=h/2;
+            int top=h-50,left=Math.max(2,w-100); // Compact, bottom right, above the hotbar.
+            ctx.fill(left,top,w-3,top+22,0xbb141923);
+            String line=d.ammo()+" / "+d.cap();ctx.drawTextWithShadow(c.textRenderer,line,left+4,top+2,d.ammo()==0?0xffff6565:0xfff3e5b3);
+            String detail=d.stunned()?"×  stun":d.charging()?"››  melee":d.reload()>0?"↻  "+seconds(d.reload()):d.parry()>0?"◈  "+seconds(d.parry()):d.name();
+            ctx.drawTextWithShadow(c.textRenderer,detail,left+4,top+12,0xffbbcad6);
+            int age=tick-impactTick;
+            if(impact>0&&age<6){int col=impact==2?0xffffa53a:impact>=3?0xff67e8ed:0xfff9f4dc;
+                ctx.fill(x-6,y-6,x-3,y-5,col);ctx.fill(x+3,y-6,x+6,y-5,col);ctx.fill(x-6,y+5,x-3,y+6,col);ctx.fill(x+3,y+5,x+6,y+6,col);}
+            if(tick-kickTick<=1){
+                ctx.fill(x-9,y,x-5,y+1,0xccaee6de);ctx.fill(x+5,y,x+9,y+1,0xccaee6de);}
+        });
+    }
+    private static String seconds(int ticks){return (ticks/20)+"."+((ticks%20)/2);}
+    private ClientCombatModule(){}
+}
