@@ -14,6 +14,8 @@ public interface MatchAccess {
     boolean spendSouls(LivingEntity entity, int amount);
     void addSouls(LivingEntity entity, int amount);
     default long roundId() { return 0L; }
+    /** Remaining server ticks on the current hero respawn, including a dead bot awaiting replacement. */
+    default long respawnTicksRemaining(LivingEntity actor) { return 0L; }
     default void refundSouls(LivingEntity entity,int amount) { addSouls(entity,amount); }
     int level(LivingEntity entity);
     default int abilityPoints(LivingEntity entity) { return 0; }

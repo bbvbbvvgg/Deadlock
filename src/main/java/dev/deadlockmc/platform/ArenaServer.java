@@ -39,7 +39,7 @@ public final class ArenaServer implements MatchAccess {
         ServerLivingEntityEvents.AFTER_DEATH.register((who,src)->{
             if(state!=null && world()!=null && who.getWorld()==world() && state.game.playing()){
                 MatchEngine.Member m=state.game.member(who.getUuid());
-                if(m!=null && m.bot())state.game.death(m.id(),attackerId(src));
+                if(m!=null && m.bot())recordDeath(who,src);
             }
         });
         CommandRegistrationCallback.EVENT.register((dispatcher,registry,environment)->ArenaCommands.install(dispatcher,this));
@@ -184,10 +184,16 @@ public final class ArenaServer implements MatchAccess {
         }
     }
     private static UUID attackerId(DamageSource s){return s.getAttacker() instanceof LivingEntity a?a.getUuid():null;}
+    @Override public long respawnTicksRemaining(LivingEntity actor){var m=member(actor);return m==null||!active()?0:Math.max(0,m.reviveAt()-tick());}
+    private long recordDeath(LivingEntity victim,DamageSource cause){
+        var m=member(victim);if(!active()||m==null||m.down(tick())||victim.getWorld()!=world())return -1;
+        boolean quick=Services.find(ObjectiveProgress.class).map(x->x.consumeRejuvenation(victim)).orElse(false);
+        long at=state.game.death(m.id(),attackerId(cause),quick);if(at>=0)state.markDirty();return at;
+    }
     private boolean beforeDeath(LivingEntity who,DamageSource cause){
         if(!(who instanceof ServerPlayerEntity p)||!active()||who.getWorld()!=world())return true;
         var m=member(p);if(m==null)return true;
-        long at=state.game.death(p.getUuid(),attackerId(cause));if(at<0 && !m.down(tick()))return true;
+        long at=recordDeath(p,cause);if(at<0 && !m.down(tick()))return true;
         p.setHealth(Math.max(1,p.getMaxHealth()));p.setAbsorptionAmount(0);p.clearStatusEffects();p.setFireTicks(0);
         p.changeGameMode(GameMode.SPECTATOR);sendToBase(p,m.team());waiting.add(p.getUuid());sync(p);state.markDirty();
         p.sendMessage(Text.translatable("ui.deadlockmc.platform.respawn_in",Math.max(1,(state.game.member(p.getUuid()).reviveAt()-tick()+19)/20)),false);

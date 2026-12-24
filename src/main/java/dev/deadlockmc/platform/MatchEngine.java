@@ -82,10 +82,12 @@ public final class MatchEngine {
         roster.put(id,new Member(id,m.team,m.hero,m.souls-amount,m.earned,m.kills,m.deaths,m.reviveAt,m.bot)); dirty=true; return true;
     }
     /** Returns the new revive tick or -1 on replay/invalid death. Non-hero objectives never call this. */
-    public long death(UUID victim, UUID killer) {
+    public long death(UUID victim,UUID killer){return death(victim,killer,false);}
+    public long death(UUID victim, UUID killer, boolean rejuvenated) {
         Member m=roster.get(victim);
         if(m==null || !playing() || m.down(tick)) return -1;
-        long revive=tick+Math.min(600L,100L+20L*(m.level()-1));
+        long duration=Math.min(600L,100L+20L*(m.level()-1));
+        long revive=tick+(rejuvenated?duration/2:duration);
         roster.put(victim,new Member(victim,m.team,m.hero,m.souls,m.earned,m.kills,m.deaths+1,revive,m.bot));
         Member k=roster.get(killer);
         if(k!=null && k.team!=m.team) {

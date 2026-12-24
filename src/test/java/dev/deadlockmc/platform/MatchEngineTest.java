@@ -27,6 +27,7 @@ class MatchEngineTest {
     @Test void downedOnlyOnceAndRevivesAfterTimer(){
         var g=started(); assertEquals(100,g.death(id(1),id(2))); assertEquals(-1,g.death(id(1),id(2)));assertEquals(1,g.member(id(2)).kills());assertEquals(760,g.member(id(2)).souls()); for(int i=0;i<100;i++)g.advance();assertFalse(g.member(id(1)).down(g.tick()));assertEquals(200,g.death(id(1),null));assertEquals(2,g.member(id(1)).deaths());assertEquals(1,g.member(id(2)).kills());
     }
+    @Test void rejuvenationHalvesOnlyTheQualifyingRespawn(){var g=started();assertEquals(50,g.death(id(1),id(2),true));assertEquals(-1,g.death(id(1),id(2),true));for(int i=0;i<50;i++)g.advance();assertEquals(150,g.death(id(1),id(2),false));assertEquals(2,g.member(id(2)).kills());}
     @Test void teamKillsDontCredit(){var g=started();g.join(id(3),0,"kelvin",false);g.death(id(3),id(1));assertEquals(0,g.member(id(1)).kills());assertEquals(600,g.member(id(1)).souls());}
     @Test void winFreezesMatchAndResetRemovesStalePlayers(){
         var g=started();g.advance();assertFalse(g.win(-1));assertTrue(g.win(1));assertFalse(g.win(0));g.advance();assertEquals(1,g.tick());assertFalse(g.credit(id(1),150));g.reset();assertEquals(MatchEngine.Phase.LOBBY,g.phase());assertTrue(g.members().isEmpty());assertFalse(g.start());assertEquals(-1,g.winner());
