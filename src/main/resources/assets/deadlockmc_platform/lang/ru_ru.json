@@ -10,5 +10,7 @@
   "ui.deadlockmc.platform.dossier": "ДОСЬЕ ГЕРОЯ",
   "ui.deadlockmc.platform.missing": "арена не установлена",
   "ui.deadlockmc.platform.play": "Начать матч",
-  "ui.deadlockmc.platform.join": "Войти в матч"
+  "ui.deadlockmc.platform.join": "Войти в матч",
+  "ui.deadlockmc.platform.respawn_in": "возврат на базу через %s сек.",
+  "ui.deadlockmc.platform.respawned": "снова в строю"
 }

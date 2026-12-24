@@ -10,5 +10,7 @@
   "ui.deadlockmc.platform.dossier": "FIELD DOSSIER",
   "ui.deadlockmc.platform.missing": "arena not installed",
   "ui.deadlockmc.platform.play": "Start match",
-  "ui.deadlockmc.platform.join": "Join match"
+  "ui.deadlockmc.platform.join": "Join match",
+  "ui.deadlockmc.platform.respawn_in": "respawning at base in %ss",
+  "ui.deadlockmc.platform.respawned": "back in the fight"
 }

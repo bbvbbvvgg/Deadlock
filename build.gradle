@@ -36,3 +36,9 @@ processResources {
 if (providers.gradleProperty('platformGameTest').isPresent()) {
     apply from: 'qa/platform-gametest.gradle'
 }
+if (providers.gradleProperty('worldGameTest').isPresent()) {
+    if (!file('qa/world-gametest.gradle').isFile()) {
+        throw new GradleException('World GameTest harness is available in the integrated arena branch.')
+    }
+    apply from: 'qa/world-gametest.gradle'
+}
