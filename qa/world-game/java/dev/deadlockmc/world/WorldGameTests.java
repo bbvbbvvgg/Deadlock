@@ -1,0 +1,77 @@
+package dev.deadlockmc.world;
+import dev.deadlockmc.api.*;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.block.Blocks;
+import net.minecraft.entity.*;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.test.*;
+import net.minecraft.util.math.BlockPos;
+import java.util.*;
+
+public final class WorldGameTests implements FabricGameTest {
+    static void ok(boolean b,String why){if(!b)throw new AssertionError(why);}
+    static List<MobEntity> npcs(ServerWorld w){
+        List<MobEntity> list=new ArrayList<>();for(var e:w.iterateEntities())
+            if(e instanceof MobEntity m && m.isAlive()&&e.getCommandTags().contains(WorldModule.ACTOR))list.add(m);
+        return list;
+    }
+    static int art(ServerWorld w){int n=0;for(var e:w.iterateEntities())if(e.isAlive()&&e.getType()==EntityType.ITEM_DISPLAY&&e.getCommandTags().contains(WorldModule.ACTOR))n++;return n;}
+    static Set<UUID> heroes(MatchAccess m){Set<UUID>a=new HashSet<>();m.participants().forEach(e->a.add(e.getUuid()));return a;}
+    @GameTest(templateName=FabricGameTest.EMPTY_STRUCTURE,tickLimit=31000)
+    public void actualCityExhibition(TestContext c){
+        var srv=c.getWorld().getServer();var match=Services.find(MatchAccess.class).orElseThrow();
+        var cmd=srv.getCommandManager();cmd.executeWithPrefix(srv.getCommandSource(),"deadlock exhibition");
+        var arena=match.world();ok(match.active()&&arena!=null&&WorldModule.isArena(arena),"dedicated arena did not start");
+        Set<UUID> wave0=new HashSet<>(),roster=new HashSet<>();Map<UUID,Double> initialZ=new HashMap<>();
+        long[] counters={0,0};int[] maxima={0,0,0,0}; double[] maxTravel={0};
+        for(int tick:new int[]{160,320,520,740,1000,1200}){
+            c.waitAndRun(tick,()->{
+                List<MobEntity> all=npcs(arena);var players=match.participants();
+                System.out.printf("WORLD-LIVE tick=%d heroes=%d actors=%d displays=%d aggregateWallet=%d walkersDown=%d/%d%n",
+                    tick,players.size(),all.size(),art(arena),players.stream().mapToInt(match::souls).sum(),Services.find(ObjectiveProgress.class).orElseThrow().destroyedEnemyWalkers(0),Services.find(ObjectiveProgress.class).orElseThrow().destroyedEnemyWalkers(1));
+                for(var e:players){initialZ.putIfAbsent(e.getUuid(),e.getZ());maxTravel[0]=Math.max(maxTravel[0],Math.abs(e.getZ()-initialZ.get(e.getUuid())));if(e.getHealth()<e.getMaxHealth()-.01)maxima[2]++;roster.add(e.getUuid());}
+                maxima[0]=Math.max(maxima[0],players.size());maxima[1]=Math.max(maxima[1],all.size());maxima[3]=Math.max(maxima[3],art(arena));for(var e:all)if(e.getName().getString().contains("candle"))wave0.add(e.getUuid());
+                if(tick==160){ok(arena.getBlockState(new BlockPos(0,80,2)).getBlock()!=Blocks.AIR,"missing Broadway bridge");ok(arena.getBlockState(new BlockPos(-47,80,0)).getBlock()!=Blocks.AIR,"missing York");}
+            });
+        }
+        c.waitAndRun(1240,()->{
+            System.out.printf("WORLD-SUMMARY uniqueHeroes=%d uniqueTroopers=%d maxLiveHeroes=%d maxLiveActors=%d renderedStatues=%d maxTravelZ=%.1f damagedHeroSnapshots=%d%n",roster.size(),wave0.size(),maxima[0],maxima[1],maxima[3],maxTravel[0],maxima[2]);
+            ok(roster.size()>=12&&maxima[0]==12,"did not see both full natural teams");ok(wave0.size()>=28,"second wave did not spawn");ok(maxTravel[0]>8,"bots remained at spawn");
+            ok(maxima[3]>=31,"missing guardian, walker, shrine or mid-boss display");
+            // Directed checks, clearly separate from the natural-play census above.
+            var all=npcs(arena);var attacker=match.participants().stream().filter(p->match.team(p)==0).findFirst().orElseThrow();
+            var walker=all.stream().filter(p->p.getName().getString().contains("walker")&&match.team(p)==1&&p.getX()>20&&!p.getName().getString().contains("gate")).findFirst().orElseThrow();
+            if(walker.getCommandTags().contains("deadlockmc_locked")){
+                float before=walker.getHealth();walker.damage(arena.getDamageSources().mobAttack((LivingEntity)attacker),30);ok(before==walker.getHealth(),"protected walker took damage");
+                var guardian=all.stream().filter(p->p.getName().getString().endsWith("guardian")&&!p.getName().getString().contains("base")&&match.team(p)==1&&p.getX()>20).findFirst().orElseThrow();
+                int wallet=match.souls(attacker);guardian.damage(arena.getDamageSources().mobAttack((LivingEntity)attacker),9999);
+                ok(!guardian.isAlive(),"directed guardian KO failed");ok(!walker.isInvulnerable(),"lane did not unlock");ok(match.souls(attacker)>wallet,"objective team bounty absent");
+                System.out.printf("WORLD-DIRECTED guardianKO=true walkerProtectedBefore=true walkerOpenAfter=true wallet=%d->%d%n",wallet,match.souls(attacker));
+            }else System.out.println("WORLD-DIRECTED walker already unlocked by natural push");
+            cmd.executeWithPrefix(srv.getCommandSource(),"deadlock stop");ok(!match.active(),"stop failed");
+        });
+        c.waitAndRun(1270,()->{ok(npcs(arena).isEmpty()&&art(arena)==0,"actors/sculptures leaked after match stop");System.out.println("WORLD-CLEANUP ownedActors=0 ownedDisplays=0");
+            if(!Boolean.getBoolean("deadlockmc.qa.long")){c.complete();return;}
+            cmd.executeWithPrefix(srv.getCommandSource(),"deadlock exhibition");ok(match.active(),"second round not started");
+            for(int t=1770;t<=29270;t+=500){int at=t;c.waitAndRun(at-1270,()->{
+                if(!match.active()){System.out.println("WORLD-LONG naturalVictory=true checkpoint="+(at-1270));cmd.executeWithPrefix(srv.getCommandSource(),"deadlock stop");c.complete();return;}
+                var all=npcs(arena);int structures=(int)all.stream().filter(e->e.getCommandTags().contains("deadlockmc_structure")).count();
+                System.out.printf("WORLD-LONG tick=%d heroes=%d actors=%d structuresAlive=%d walkersDown=%d/%d wallet=%d%n",at-1270,match.participants().size(),all.size(),structures,Services.find(ObjectiveProgress.class).orElseThrow().destroyedEnemyWalkers(0),Services.find(ObjectiveProgress.class).orElseThrow().destroyedEnemyWalkers(1),match.participants().stream().mapToInt(match::souls).sum());
+            });}
+            c.waitAndRun(28100,()->{
+                boolean natural=!match.active();System.out.println("WORLD-LONG naturalVictory="+natural+" at 28100 ticks");
+                if(!natural){
+                    // Force no world state via API: finish by dealing actual damage to the remaining target entities, in their required order.
+                    var attacker=match.participants().stream().filter(e->match.team(e)==0).findFirst().orElseThrow();
+                    int downs=0;
+                    for(String kind:new String[]{"guardian","walker","base guardian","shrine","patron","weakened"}){
+                        for(var v:npcs(arena))if(v.getCommandTags().contains("deadlockmc_structure")&&match.team(v)==1&&v.getName().getString().equals("◇ "+kind)&&!v.isInvulnerable()){
+                            v.damage(arena.getDamageSources().mobAttack(attacker),9999);downs++;}
+                    }
+                    ok(!match.active(),"objective chain did not finish round");System.out.println("WORLD-LONG directedEnd=true downs="+downs);
+                }
+                cmd.executeWithPrefix(srv.getCommandSource(),"deadlock stop");c.complete();
+            });});
+    }
+}

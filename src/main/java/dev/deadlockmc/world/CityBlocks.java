@@ -205,6 +205,9 @@ public final class CityBlocks {
         for(int x=-rx;x<=rx;x++)for(int z=-rz;z<=rz;z++){int d=Math.min(rx-Math.abs(x),rz-Math.abs(z));
             set(cx+x,80,cz+z,M.AIR);int y=80-Math.min(depth,d*2+1);set(cx+x,y,cz+z,M.POLISHED_DEEPSLATE);
             if(x==-rx||x==rx||z==-rz||z==rz)column(cx+x,80-depth,cz+z,depth,M.DEEPSLATE_BRICKS);}
-        for(int i=1;i<=depth;i++)set(cx-rx+1,80-i,cz-rz+1+i,M.SMOOTH_STONE);
+        // Two-block stairwell, exactly one block of descent per tread and 2+ blocks of clearance.
+        for(int i=0;i<=depth;i++)for(int x=cx-rx+1;x<=cx-rx+2;x++){
+            int z=cz-rz-1+i,y=80-i;for(int clear=y+1;clear<=80;clear++)set(x,clear,z,M.AIR);set(x,y,z,M.SMOOTH_STONE);
+        }
     }
 }
