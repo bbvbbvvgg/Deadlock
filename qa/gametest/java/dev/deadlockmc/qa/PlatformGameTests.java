@@ -30,7 +30,7 @@ public final class PlatformGameTests implements FabricGameTest {
         check(match.participant(a)&&match.enemies(a,b)&&!match.participant(npc)&&match.team(npc)==1,"actor/team isolation");
         check(match.souls(a)==600,"initial balance");
         match.addSouls(a,400);check(match.spendSouls(a,1000)&&!match.spendSouls(a,1),"atomic debit");
-        match.refundSouls(a,600);check(match.level(a)==1&&match.souls(a)==600,"refund grants xp");
+        match.refundSouls(a,600);check(match.level(a)==2&&match.souls(a)==600,"refund grants xp");
         check(match.spendAbilityPoints(a,1)&&!match.spendAbilityPoints(a,1),"ability points double spend");
         long round=match.roundId();match.win(0);check(!match.active(),"win did not end match");
         srv.getCommandManager().executeWithPrefix(srv.getCommandSource(),"deadlock stop");

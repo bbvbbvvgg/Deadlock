@@ -78,7 +78,7 @@ public final class ArenaServer implements MatchAccess {
     @Override public void refundSouls(LivingEntity e,int n){if(participant(e))state.game.refund(e.getUuid(),n);}
     @Override public void addSouls(LivingEntity e,int n){if(participant(e))state.game.credit(e.getUuid(),n);}
     @Override public int level(LivingEntity e){var m=member(e);return m==null?1:m.level();}
-    @Override public int abilityPoints(LivingEntity e){var m=member(e);return m==null?0:Math.max(0,m.level()-state.spentPoints.getOrDefault(m.id(),0));}
+    @Override public int abilityPoints(LivingEntity e){var m=member(e);return m==null?0:Math.max(0,MatchProgression.totalAbilityPoints(m.earned())-state.spentPoints.getOrDefault(m.id(),0));}
     @Override public boolean spendAbilityPoints(LivingEntity e,int n){
         if(!participant(e)||n<=0||n>abilityPoints(e))return false;
         state.spentPoints.merge(e.getUuid(),n,Integer::sum);state.markDirty();return true;

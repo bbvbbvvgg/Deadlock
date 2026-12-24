@@ -12,9 +12,16 @@ class MatchEngineTest {
         assertEquals(6,g.size(0));assertEquals(6,g.size(1)); assertTrue(g.join(id(0),0,"abrams",false));assertFalse(g.join(id(0),1,"abrams",false)); assertFalse(g.join(id(13),0,"abrams",true));
     }
     @Test void noDoubleSpendNegativeOrOverflow(){
-        var g=started(); assertFalse(g.debit(id(1),0)); assertFalse(g.debit(id(1),-10)); assertFalse(g.credit(id(1),-10)); assertTrue(g.debit(id(1),600)); assertFalse(g.debit(id(1),1)); assertTrue(g.credit(id(1),Integer.MAX_VALUE));assertEquals(MatchEngine.MAX_SOULS,g.member(id(1)).souls());assertEquals(30,g.member(id(1)).level());
+        var g=started(); assertFalse(g.debit(id(1),0)); assertFalse(g.debit(id(1),-10)); assertFalse(g.credit(id(1),-10)); assertTrue(g.debit(id(1),600)); assertFalse(g.debit(id(1),1)); assertTrue(g.credit(id(1),Integer.MAX_VALUE));assertEquals(MatchEngine.MAX_SOULS,g.member(id(1)).souls());assertEquals(36,g.member(id(1)).level());
     }
     @Test void refundRestoresWalletWithoutGrantingXP(){var g=started();assertTrue(g.debit(id(1),600));assertTrue(g.refund(id(1),300));assertEquals(300,g.member(id(1)).souls());assertEquals(0,g.member(id(1)).earned());}
+    @Test void exactBoonEdgesAndUnlocksDoNotAlsoAwardAP(){
+        assertEquals(1,MatchProgression.level(0));assertEquals(0,MatchProgression.totalAbilityPoints(199));
+        assertEquals(2,MatchProgression.level(200));assertEquals(1,MatchProgression.totalAbilityPoints(200));
+        assertEquals(3,MatchProgression.level(500));assertEquals(1,MatchProgression.totalAbilityPoints(500));assertEquals(2,MatchProgression.unlocksAtLevel(3));
+        assertEquals(8,MatchProgression.level(3200));assertEquals(4,MatchProgression.unlocksAtLevel(8));assertEquals(4,MatchProgression.totalAbilityPoints(3200));
+        assertEquals(36,MatchProgression.level(48600));assertEquals(32,MatchProgression.totalAbilityPoints(Integer.MAX_VALUE));
+    }
     @Test void noHeroHotSwapMidfight(){var g=started();assertFalse(g.pick(id(1),"kelvin"));assertEquals("abrams",g.member(id(1)).hero());}
     @Test void emptyExhibitionExplicitOnly(){var g=new MatchEngine();assertFalse(g.start());assertTrue(g.startExhibition());assertTrue(g.join(id(2),0,"abrams",true));assertEquals(1,g.round());g.reset();assertTrue(g.startExhibition());assertEquals(2,g.round());}
     @Test void downedOnlyOnceAndRevivesAfterTimer(){
