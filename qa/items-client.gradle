@@ -1,0 +1,26 @@
+// Apply only in an explicitly disposable QA copy. Never ship this source set with the mod.
+sourceSets {
+    shopProbe {
+        java.srcDirs = ['qa/items-client/java']
+        resources.srcDirs = ['qa/items-client/resources']
+        compileClasspath += main.output + main.compileClasspath
+        runtimeClasspath += output + compileClasspath + main.runtimeClasspath
+    }
+}
+loom {
+    mods {
+        deadlockmc { sourceSet sourceSets.main }
+        deadlockmc_shop_test { sourceSet sourceSets.shopProbe }
+    }
+    runs {
+        shopProbeClient {
+            client()
+            name 'Disposable shop playtest'
+            source sourceSets.shopProbe
+            runDir 'build/shop-probe-client'
+            vmArg '-Ddeadlockmc.qa.shop=true'
+            vmArg '-Dorg.lwjgl.opengl.Display.allowSoftwareOpenGL=true'
+            programArgs '--width', '854', '--height', '480'
+        }
+    }
+}

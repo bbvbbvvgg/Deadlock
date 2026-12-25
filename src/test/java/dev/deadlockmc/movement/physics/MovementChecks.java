@@ -22,8 +22,8 @@ public final class MovementChecks {
         throwsIAE(()->new V3(Double.NaN,0,0),"finite positions");
         var m=new MovementState();
         var d=step(m,MoveInput.DASH,true);yes(d.action()==MovementState.Action.DASH,"ground dash starts");
-        approx(d.impulse().horizontal(),.85,"dash speed");yes(m.display(d.action()).charge100()==200,"one pip");
-        step(m,0,true);step(m,0,true);
+        approx(d.impulse().horizontal(),T.profile().dashStep(0,false,1),"profile dash speed");yes(m.display(d.action()).charge100()==200,"one pip");
+        for(int i=1;i<Math.max(3,(int)Math.floor(T.profile().dashTicks(false)*.36));i++)step(m,0,true);
         var dj=step(m,MoveInput.JUMP,true);yes(dj.action()==MovementState.Action.DASH_JUMP,"timed dash jump");
         yes(dj.impulse().y()>.5&&dj.impulse().horizontal()>.85,"launch stronger than dash");
         yes(m.display(dj.action()).charge100()==100,"dash jump costs one more pip");
@@ -36,7 +36,7 @@ public final class MovementChecks {
         yes(step(a,MoveInput.JUMP,false).action()==MovementState.Action.AIR_JUMP,"ground contact resets jump");
         var only=new MovementState(new MovementState.Tuning(1,100,1,1));
         only.step(in(MoveInput.DASH),surface(false),new MovementState.Tuning(1,100,1,1),List.of());
-        for(int i=0;i<11;i++)only.step(in(0),surface(true),new MovementState.Tuning(1,100,1,1),List.of());
+        for(int i=0;i<18;i++)only.step(in(0),surface(true),new MovementState.Tuning(1,100,1,1),List.of());
         yes(only.step(in(MoveInput.DASH),surface(true),new MovementState.Tuning(1,100,1,1),List.of()).action()==MovementState.Action.NO_STAMINA,"no stamina veto");
         for(int i=0;i<110;i++)only.step(in(0),surface(true),new MovementState.Tuning(1,100,1,1),List.of());
         yes(only.display(MovementState.Action.NONE).charge100()==100,"regen clamps at capacity");
@@ -80,6 +80,32 @@ public final class MovementChecks {
         yes(interrupted.step(in(MoveInput.GRAB),surface(true),T,List.of(rail)).action()!=MovementState.Action.ATTACH,"post-damage no immediate regrab");
         var clear=new MovementState();clear.step(in(MoveInput.GRAB),surface(true),T,List.of(rail));
         yes(clear.step(in(0),surface(true),T,List.of()).action()==MovementState.Action.DETACH,"removed rail dismounts");
+        var mb=new IntentMailbox();
+        mb.offer(new MoveInput(MoveInput.DASH,1,0));mb.offer(new MoveInput(0,1,0));
+        var batch=mb.drain();yes(batch.held().keys()==0&&batch.pressed()==MoveInput.DASH,"short tap within one server tick retained");
+        yes(mb.drain()==null,"tap drained exactly once");
+        yes(HeroMotion.ids().size()==44,"44 playable heroes in numerical snapshot");
+        var abrams=HeroMotion.of("abrams");var vin=HeroMotion.of("vindicta");
+        yes(abrams.stamina()==3&&vin.stamina()==2,"distinct real stamina pools");
+        approx(abrams.walkMps(),6.4,"Abrams live movement field");approx(vin.walkMps(),7.9,"Vindicta live movement field");
+        yes(HeroMotion.of("shiv").regenTicks()>HeroMotion.of("mina").regenTicks(),"Shiv genuinely regenerates slower than Mina");
+        yes(abrams.dashTicks(false)>HeroMotion.of("haze").dashTicks(false),"different dash-duration buckets");
+        for(String slug:HeroMotion.ids()){HeroMotion h=HeroMotion.of(slug);
+            for(boolean air:new boolean[]{false,true}){double sum=0;int len=h.dashTicks(air);
+                for(int age=0;age<len;age++)sum+=h.dashStep(age,air,1);
+                approx(sum,h.dashMeters(air),slug+" velocity schedule area");
+            }
+        }
+        approx(abrams.walkMultiplier(false,false,0,0,false)*4.317,6.4,"base walk translation");
+        approx(abrams.walkMultiplier(true,true,0,0,false)*4.317*1.3,8.0,"vanilla sprint bonus not applied twice");
+        var refund=new MovementState();step(refund,MoveInput.DASH,true);refund.onLedgeOrRail();
+        approx(refund.stamina(),3,"early traversal refund");refund.onLedgeOrRail();approx(refund.stamina(),3,"never duplicate refund");
+        var swap=new MovementState(new MovementState.Tuning(2,100,1,1));
+        swap.step(in(MoveInput.DASH),surface(true),new MovementState.Tuning(2,100,1,1),List.of());
+        swap.step(in(0),surface(true),new MovementState.Tuning(4,100,1,1),List.of());
+        approx(swap.stamina(),2,"larger pool preserves charge fraction");
+        swap.step(in(0),surface(true),new MovementState.Tuning(2,100,1,1),List.of());
+        approx(swap.stamina(),1,"hero selection cannot refill stamina");
         return checks;
     }
     public static void main(String[] args){System.out.println("movement: "+runAll()+" traversal checks passed");}

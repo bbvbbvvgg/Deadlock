@@ -1,0 +1,25 @@
+sourceSets {
+    worldTest {
+        java.srcDirs = ['qa/world-game/java']
+        resources.srcDirs = ['qa/world-game/resources']
+        compileClasspath += main.output + main.compileClasspath
+        runtimeClasspath += output + compileClasspath + main.runtimeClasspath
+    }
+}
+loom {
+    mods {
+        deadlockmc { sourceSet sourceSets.main }
+        deadlockmc_world_test { sourceSet sourceSets.worldTest }
+    }
+    runs {
+        worldGameTest {
+            server()
+            name 'World Exhibition GameTest'
+            source sourceSets.worldTest
+            runDir 'build/world-gametest'
+            vmArg '-Dfabric-api.gametest'
+            if (providers.gradleProperty('worldLongTest').isPresent()) vmArg '-Ddeadlockmc.qa.long=true'
+            vmArg "-Dfabric-api.gametest.report-file=${layout.buildDirectory.file('world-gametest/report.xml').get().asFile}"
+        }
+    }
+}

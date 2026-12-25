@@ -100,7 +100,32 @@ public class LiveCombatProbe implements FabricGameTest {
         c.runAtTick(135,()->{
             float direct=before[0]-projectileTargets[0].getHealth(),splash=before[1]-projectileTargets[1].getHealth(),hidden=before[2]-projectileTargets[2].getHealth();
             c.assertTrue(direct>0&&splash>0&&hidden==0,"real splash hits exposed target and respects a solid wall");
-            LoggerFactory.getLogger("deadlock-combat-qa").info("PASS slow projectile not instant; Viscous alt direct={} exposedSplash={} wallSplash={}",direct,splash,hidden);c.complete();
+            LoggerFactory.getLogger("deadlock-combat-qa").info("PASS slow projectile not instant; Viscous alt direct={} exposedSplash={} wallSplash={}",direct,splash,hidden);
+            for(var e:projectileTargets)e.discard();
+        });
+        CowEntity[] crystal={null};
+        c.runAtTick(142,()->{
+            f.heroes.put(a.getUuid(),"holliday");crystal[0]=cow(c,f,new Vec3d(2.5,2,3.2),-1);
+            crystal[0].addCommandTag("deadlockmc_neutral");crystal[0].addCommandTag("deadlockmc_orb");crystal[0].addCommandTag("deadlockmc_rejuv_crystal");
+            crystal[0].setHealth(1);aim(a,crystal[0],.52);
+            c.assertTrue(!combat.damage(a,crystal[0],10,DamageService.Kind.SPIRIT),"spell cannot claim crystal");
+            c.assertTrue(!combat.damage(a,crystal[0],10,DamageService.Kind.MELEE),"raw melee event alone cannot claim crystal");
+            c.assertTrue(combat.fire(a)&&crystal[0].isAlive(),"gun does not claim tagged crystal");
+        });
+        c.runAtTick(150,()->{
+            aim(a,crystal[0],.52);c.assertTrue(combat.melee(a,false)&&crystal[0].isAlive(),"light melee does not claim crystal");
+            a.addCommandTag("deadlockmc_urn_carrier");
+            c.assertTrue(!combat.fire(a)&&!combat.parry(a)&&!combat.melee(a,true),"urn blocks weapons");
+            a.removeScoreboardTag("deadlockmc_urn_carrier");
+        });
+        c.runAtTick(171,()->{aim(a,crystal[0],.52);c.assertTrue(combat.melee(a,true),"real heavy windup");});
+        c.runAtTick(187,()->{
+            c.assertTrue(!crystal[0].isAlive(),"completed heavy melee claims crystal");
+            a.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.SLOWNESS,10,12));
+            c.assertTrue(!combat.isStunned(a),"slow alone is not ability stun");
+            a.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.WEAKNESS,10,5));
+            c.assertTrue(combat.isStunned(a),"ability stun denies weapons");
+            LoggerFactory.getLogger("deadlock-combat-qa").info("PASS rejuvenator ignores spell/gun/raw melee/light; actual heavy claimed; urn carrier and hero stun enforced.");c.complete();
         });
     }
 }

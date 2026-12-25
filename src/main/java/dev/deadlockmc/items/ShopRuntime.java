@@ -11,7 +11,7 @@ import java.util.*;
 final class ShopRuntime implements ItemService, StatsProvider, ItemHitHooks {
     final MatchAccess game; final Effects fx; final Catalog catalog=Catalog.get();
     private ServerWorld arena; private ShopState db; private final Set<UUID> visits=new HashSet<>();
-    private final Map<UUID,Long> combatTime=new HashMap<>();
+    private final Map<UUID,Long> combatTime=new HashMap<>(),lastHurt=new HashMap<>();
     private final Map<UUID,Integer> syncHash=new HashMap<>();
     private final Map<UUID,Rate> packetRates=new HashMap<>();
     private boolean inProc;
@@ -26,7 +26,7 @@ final class ShopRuntime implements ItemService, StatsProvider, ItemHitHooks {
         if(r.used>=16)return false;packetRates.put(p.getUuid(),new Rate(bucket,r.used+1));return true;}
     private void state(){if(arena!=game.world()||db==null){arena=game.world();db=arena.getPersistentStateManager().getOrCreate(ShopState::read,ShopState::new,"deadlockmc_shop_v1");clearTransient();}
         if(db.round!=game.roundId()){db.round=game.roundId();db.builds.clear();db.markDirty();clearTransient();}}
-    void clearTransient(){visits.clear();combatTime.clear();syncHash.clear();packetRates.clear();fx.clear();}
+    void clearTransient(){visits.clear();combatTime.clear();lastHurt.clear();syncHash.clear();packetRates.clear();fx.clear();}
     ShopBuild build(LivingEntity a){state();return db.builds.computeIfAbsent(a.getUuid(),id->new ShopBuild(catalog));}
     void dirty(){db.markDirty();}
     void leave(ServerPlayerEntity p){boolean had=visits.remove(p.getUuid());syncHash.remove(p.getUuid());packetRates.remove(p.getUuid());
@@ -46,20 +46,24 @@ final class ShopRuntime implements ItemService, StatsProvider, ItemHitHooks {
     @Override public List<String> inventory(LivingEntity a){return member(a)?build(a).ids():List.of();}
     @Override public double value(LivingEntity a,String key){if(a==null||!ready()||a.getWorld()!=game.world())return 0;
       // Non-roster, registered creeps and objectives may carry temporary item debuffs but never gear.
-      double base=game.participant(a)?build(a).stat(key):0;return base+fx.value(a,key);}
+      double base=0;if(game.participant(a)){var b=build(a);base=b.stat(key);
+        if(key.equals("move_speed_mult")&&b.owns("upgrade_chonky")){var i=catalog.find("fortitude");
+            if(a.getHealth()>a.getMaxHealth()*i.number("HealthThreshold",75)/100)base+=i.number("BonusMoveSpeed",1.5)/7;}}
+      return base+fx.value(a,key);}
     public float beforeDamage(LivingEntity a,LivingEntity b,DamageService.Kind k,float hp,boolean head){return inProc?hp:fx.beforeHit(a,b,k,hp,head);}
     @Override public void afterDamage(LivingEntity src,LivingEntity dst,DamageService.Kind kind,float lost,boolean head){
         if(inProc||!ready()||lost<=0||src==null||dst==null||src.getWorld()!=arena||dst.getWorld()!=arena)return;
-        long tick=game.tick();combatTime.put(src.getUuid(),tick);combatTime.put(dst.getUuid(),tick);inProc=true;
+        long tick=game.tick();combatTime.put(src.getUuid(),tick);combatTime.put(dst.getUuid(),tick);lastHurt.put(dst.getUuid(),tick);inProc=true;
         try{fx.onHit(src,dst,kind,lost,head);}finally{inProc=false;}
     }
     long lastCombat(LivingEntity a){return combatTime.getOrDefault(a.getUuid(),-200L);}
     void tick(){if(!ready()){if(arena!=null){clearTransient();arena=null;db=null;}return;}state();fx.tick();
         if(game.tick()%5!=0)return;
         for(var a:game.participants()){if(!member(a))continue;ShopBuild b=build(a);boolean near=near(a);visit(a,near);
-            if(game.tick()%20==0){double regen=b.stat("health_regen")+(game.tick()-lastCombat(a)>100?b.stat("ooc_regen"):0);
+            if(game.tick()%20==0){if(b.egg.owned){b.egg.advance(20);dirty();}double regen=b.stat("health_regen")+(game.tick()-lastCombat(a)>100?b.stat("ooc_regen"):0);
+                if(b.owns("upgrade_chonky")){var f=catalog.find("fortitude");if(game.tick()-lastHurt.getOrDefault(a.getUuid(),-200L)>=Effects.ticks(f,"RestoreDelay",10))regen+=a.getMaxHealth()*f.number("HealLifePercentOutOfCombat",2.25)/100;}
                 if(regen>0)fx.heal(a,regen);
-                if(!(a instanceof ServerPlayerEntity))setSpeed(a,b.stat("move_speed_mult")+fx.value(a,"move_speed_mult"));}
+                if(!(a instanceof ServerPlayerEntity))setSpeed(a,value(a,"move_speed_mult"));}
             if(a instanceof ServerPlayerEntity p){int h=Objects.hash(b.ids(),b.timers(),game.souls(p),game.roundId(),flex(p),near);
                 if(!Objects.equals(syncHash.put(p.getUuid(),h),h)||game.tick()%80==0)ItemsModule.sendSnapshot(p,this,false,"");}
         }}

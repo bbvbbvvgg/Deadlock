@@ -23,6 +23,12 @@ public class WorldProof {
     for(var p:SHOPS)check(visit.contains((p.p().x()+W)*512+p.p().z()+D),"unreachable shop: "+p);
     for(var p:CAMPS)check(visit.contains((p.p().x()+W)*512+p.p().z()+D),"unreachable camp: "+p);
     check(visit.contains((W)*512+100+D),"bases disconnected");
+    var graph=new StreetGraph(a);int paths=0;
+    for(var camp:CAMPS)for(var shop:SHOPS){var route=graph.path(camp.p().x(),camp.p().z(),shop.p().x(),shop.p().z());check(!route.isEmpty(),"no bot nav path "+camp+"->"+shop);paths++;}
+    for(var l:Lane.values())for(int zz=-96;zz<=96;zz++)for(int y=87;y<=88;y++)
+        check(a.at(l.x(zz),y,zz)==CityBlocks.M.AIR,"rail clearance "+l+" "+zz+" y"+y);
+    for(int i=0;i<=11;i++)check(a.at(-6,80-i,-8+i)!=CityBlocks.M.AIR&&a.at(-6,81-i,-8+i)==CityBlocks.M.AIR,"mid stairs "+i);
+    System.out.println("PASS bot macro paths="+paths+" rail body-clear cells="+(3*193*2)+" stair treads=12");
     for(int team=0;team<2;team++){
         var s=new Siege();var lane=Lane.YORK;int defendingTeam=team;var objs=s.objectives();check(objs.size()==32,"objective count");
         var weak=objs.stream().filter(o->o.team()==defendingTeam&&o.kind()==Siege.Kind.WEAKENED).findFirst().orElseThrow();

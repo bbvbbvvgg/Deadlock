@@ -32,6 +32,15 @@ public final class PlatformGameTests implements FabricGameTest {
         match.addSouls(a,400);check(match.spendSouls(a,1000)&&!match.spendSouls(a,1),"atomic debit");
         match.refundSouls(a,600);check(match.level(a)==2&&match.souls(a)==600,"refund grants xp");
         check(match.spendAbilityPoints(a,1)&&!match.spendAbilityPoints(a,1),"ability points double spend");
+        var previous=Services.find(ObjectiveProgress.class);var uses=new java.util.concurrent.atomic.AtomicInteger();
+        Services.register(ObjectiveProgress.class,new ObjectiveProgress(){
+            public int destroyedEnemyWalkers(int t){return 0;}
+            public boolean consumeRejuvenation(net.minecraft.entity.LivingEntity e){return e==b && uses.getAndIncrement()==0;}
+        });
+        // Real Fabric AFTER_DEATH on a registered actor: the team sees no kill bounty, but a real 60-tick respawn.
+        b.damage(arena.getDamageSources().mobAttack(a),1000f);
+        check(!b.isAlive() && uses.get()==1 && match.respawnTicksRemaining(b)==60 && match.souls(a)==600,"rejuvenation death / credit / bounty");
+        Services.register(ObjectiveProgress.class,previous.orElse(t->0));
         long round=match.roundId();match.win(0);check(!match.active(),"win did not end match");
         srv.getCommandManager().executeWithPrefix(srv.getCommandSource(),"deadlock stop");
         check(!match.participant(a) && match.team(npc)==-1 && match.roundId()==round,"stale match actor");

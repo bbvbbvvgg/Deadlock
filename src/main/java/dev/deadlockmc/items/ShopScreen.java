@@ -48,6 +48,7 @@ final class ShopScreen extends Screen {
         if(it!=null){int dx=right+7,dw=end-dx-5;icon(c,it,dx,oy+20);txt(c,dx+18,oy+20,color(it.category()),it.name(),dw-18);txt(c,dx+18,oy+30,0xffaeb1b0,"tier "+it.tier()+" · "+it.cost(),dw-18);
             c.enableScissor(dx,oy+42,end-3,bottom-34);int y=oy+44;
             if(it.active()){String effect=ActionKit.of(it).summary();for(var line:textRenderer.wrapLines(Text.literal(effect),dw-2)){c.drawTextWithShadow(textRenderer,line,dx,y,ActionKit.supported(it)?0xffc5bfd5:0xffffab88);y+=10;}
+                if(it.id().equals(EggProgress.ID)&&state.eggValue()>0){txt(c,dx,y,0xfface1b2,"hatch: "+state.eggValue()+" souls · "+((state.eggValue()-400)/80)+" boons",dw);y+=11;}
                 if(it.cooldown()>0){txt(c,dx,y,0xffaeb1ad,"cooldown: "+(it.cooldown()/20)+" s",dw);y+=11;}}
             else {txt(c,dx,y,0xffb5c5b7,"passive equipment",dw);y+=12;}
             var stats=it.innate().entrySet().stream().sorted(Map.Entry.comparingByKey()).toList();

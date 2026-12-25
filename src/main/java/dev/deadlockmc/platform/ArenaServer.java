@@ -15,6 +15,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.world.*;
 import org.slf4j.*;
 import java.util.*;
@@ -39,7 +40,7 @@ public final class ArenaServer implements MatchAccess {
         ServerLivingEntityEvents.AFTER_DEATH.register((who,src)->{
             if(state!=null && world()!=null && who.getWorld()==world() && state.game.playing()){
                 MatchEngine.Member m=state.game.member(who.getUuid());
-                if(m!=null && m.bot())state.game.death(m.id(),attackerId(src));
+                if(m!=null && m.bot())recordDeath(who,src);
             }
         });
         CommandRegistrationCallback.EVENT.register((dispatcher,registry,environment)->ArenaCommands.install(dispatcher,this));
@@ -111,6 +112,22 @@ public final class ArenaServer implements MatchAccess {
         arena.getChunk(pos);p.teleport(arena,pos.getX()+.5,pos.getY(),pos.getZ()+.5,t==0?0:180,0);
         p.setVelocity(0,0,0);p.fallDistance=0;p.setFireTicks(0);
     }
+    private void respawn(ServerPlayerEntity p,int team) {
+        ServerWorld arena=world();var pos=state.rejuvenations.remove(p.getUuid());boolean placed=false;
+        if(arena!=null && pos!=null && ARENA.getValue().toString().equals(pos.world()) && Double.isFinite(pos.x()) && Double.isFinite(pos.y()) && Double.isFinite(pos.z())){
+            var foot=BlockPos.ofFloored(pos.x(),pos.y(),pos.z());
+            if(!arena.isOutOfHeightLimit(foot)&&arena.getWorldBorder().contains(foot)&&arena.isChunkLoaded(foot)){
+                var body=p.getDimensions(EntityPose.STANDING).getBoxAt(pos.x(),pos.y(),pos.z());
+                // Never revive in lava, a solid block, or over the void. Ground may have changed during the wait.
+                boolean floor=false;for(int d=0;d<4;d++){var below=foot.down(d+1);if(!arena.getBlockState(below).getCollisionShape(arena,below).isEmpty()){floor=true;break;}}
+                if(floor && !arena.getFluidState(foot).isIn(FluidTags.LAVA) && arena.isSpaceEmpty(p,body)){
+                    p.teleport(arena,pos.x(),pos.y(),pos.z(),pos.yaw(),pos.pitch());placed=true;
+                }
+            }
+        }
+        if(!placed)sendToBase(p,team);p.setVelocity(0,0,0);p.fallDistance=0;p.setFireTicks(0);
+        p.changeGameMode(GameMode.ADVENTURE);p.setHealth(p.getMaxHealth());p.timeUntilRegen=40;state.markDirty();
+    }
     private void enter(ServerPlayerEntity p) {
         var m=member(p);if(m==null)return;
         stashOnce(p);sendToBase(p,m.team());
@@ -127,7 +144,7 @@ public final class ArenaServer implements MatchAccess {
             else {dest=server.getOverworld();BlockPos sp=dest.getSpawnPos();p.teleport(dest,sp.getX()+.5,sp.getY()+1,sp.getZ()+.5,0,0);}
         }
         if(backup!=null)PlayerStash.restore(p,backup);
-        state.stashes.remove(id);state.returns.remove(id);waiting.remove(id);state.markDirty();sync(p);
+        state.stashes.remove(id);state.returns.remove(id);state.rejuvenations.remove(id);waiting.remove(id);state.markDirty();sync(p);
     }
     private void onJoin(ServerPlayerEntity p) {
         if(state==null)return;var m=member(p);
@@ -135,7 +152,7 @@ public final class ArenaServer implements MatchAccess {
             // Preserve location and damage on reconnect. Disconnect must not provide a free fountain.
             if(!state.stashes.containsKey(p.getUuid())||p.getWorld()!=world())enter(p);
             else if(m.down(tick())){waiting.add(m.id());p.changeGameMode(GameMode.SPECTATOR);sync(p);}
-            else {if(p.isSpectator()){p.changeGameMode(GameMode.ADVENTURE);sendToBase(p,m.team());p.setHealth(p.getMaxHealth());}sync(p);}
+            else {if(p.isSpectator())respawn(p,m.team());sync(p);}
         } else if(state.stashes.containsKey(p.getUuid()))restore(p);else sync(p);
     }
     public boolean join(ServerPlayerEntity p,int t,String hero) {
@@ -178,18 +195,25 @@ public final class ArenaServer implements MatchAccess {
         ServerWorld arena=world();boolean hadRound=phase()!=MatchEngine.Phase.LOBBY;
         try { if(hadRound && arena!=null)Services.find(WorldHooks.class).ifPresent(w->w.onMatchStop(arena)); }
         finally {
-            state.game.reset();state.spentPoints.clear();npcs.clear();waiting.clear();finishTicks=0;
+            state.game.reset();state.spentPoints.clear();state.rejuvenations.clear();npcs.clear();waiting.clear();finishTicks=0;
             for(var p:server.getPlayerManager().getPlayerList())if(state.stashes.containsKey(p.getUuid()))restore(p);
             state.markDirty();
         }
     }
     private static UUID attackerId(DamageSource s){return s.getAttacker() instanceof LivingEntity a?a.getUuid():null;}
+    @Override public long respawnTicksRemaining(LivingEntity actor){var m=member(actor);return m==null||!active()?0:Math.max(0,m.reviveAt()-tick());}
+    private long recordDeath(LivingEntity victim,DamageSource cause){
+        var m=member(victim);if(!active()||m==null||m.down(tick())||victim.getWorld()!=world())return -1;
+        boolean quick=Services.find(ObjectiveProgress.class).map(x->x.consumeRejuvenation(victim)).orElse(false);
+        long at=state.game.death(m.id(),attackerId(cause),quick);
+        if(at>=0){if(quick && victim instanceof ServerPlayerEntity)state.rejuvenations.put(m.id(),new SavedMatch.Destination(ARENA.getValue().toString(),victim.getX(),victim.getY(),victim.getZ(),victim.getYaw(),victim.getPitch()));state.markDirty();}return at;
+    }
     private boolean beforeDeath(LivingEntity who,DamageSource cause){
         if(!(who instanceof ServerPlayerEntity p)||!active()||who.getWorld()!=world())return true;
         var m=member(p);if(m==null)return true;
-        long at=state.game.death(p.getUuid(),attackerId(cause));if(at<0 && !m.down(tick()))return true;
+        long at=recordDeath(p,cause);if(at<0 && !m.down(tick()))return true;
         p.setHealth(Math.max(1,p.getMaxHealth()));p.setAbsorptionAmount(0);p.clearStatusEffects();p.setFireTicks(0);
-        p.changeGameMode(GameMode.SPECTATOR);sendToBase(p,m.team());waiting.add(p.getUuid());sync(p);state.markDirty();
+        p.changeGameMode(GameMode.SPECTATOR);if(!state.rejuvenations.containsKey(m.id()))sendToBase(p,m.team());waiting.add(p.getUuid());sync(p);state.markDirty();
         p.sendMessage(Text.translatable("ui.deadlockmc.platform.respawn_in",Math.max(1,(state.game.member(p.getUuid()).reviveAt()-tick()+19)/20)),false);
         return false;
     }
@@ -201,7 +225,7 @@ public final class ArenaServer implements MatchAccess {
         for(var p:s.getPlayerManager().getPlayerList()){
             var m=member(p);if(m==null)continue;
             if(waiting.contains(p.getUuid())&&!m.down(tick())){
-                waiting.remove(p.getUuid());p.changeGameMode(GameMode.ADVENTURE);sendToBase(p,m.team());p.setHealth(p.getMaxHealth());p.timeUntilRegen=40;
+                waiting.remove(p.getUuid());respawn(p,m.team());
                 p.sendMessage(Text.translatable("ui.deadlockmc.platform.respawned"),true);
             }
             if(ticks%20==0 && waiting.contains(p.getUuid()) && m.down(tick()))
@@ -215,6 +239,19 @@ public final class ArenaServer implements MatchAccess {
         var m=member(p);PacketByteBuf b=PacketByteBufs.create();
         b.writeBoolean(active());b.writeBoolean(participant(p));b.writeInt(m==null?-1:m.team());b.writeString(m==null?"":m.hero(),48);
         b.writeVarInt(souls(p));b.writeVarInt(level(p));b.writeVarInt(abilityPoints(p));b.writeVarLong(tick());ServerPlayNetworking.send(p,ModsWire.SNAPSHOT,b);
+        if(!ServerPlayNetworking.canSend(p,ModsWire.HUD))return;
+        boolean scoped=m!=null&&phase()!=MatchEngine.Phase.LOBBY&&world()!=null&&p.getWorld()==world();
+        PacketByteBuf h=PacketByteBufs.create();h.writeBoolean(scoped);
+        if(scoped){
+            h.writeVarLong(tick());h.writeVarInt(m.team());h.writeVarInt(state.game.winner()+1);h.writeVarLong(respawnTicksRemaining(p));
+            h.writeVarInt(m.kills());h.writeVarInt(m.deaths());
+            for(int t=0;t<2;t++){
+                int k=0,alive=0;for(var q:state.game.members()){if(t!=q.team())continue;
+                    k+=q.kills();Entity e=world().getEntity(q.id());if(!q.down(tick())&&e!=null&&e.isAlive())alive++;}
+                h.writeVarInt(k);h.writeVarInt(alive);h.writeVarInt(state.game.size(t));
+            }
+        }
+        ServerPlayNetworking.send(p,ModsWire.HUD,h);
     }
     boolean enrolled(LivingEntity e){return member(e)!=null;}
     boolean openLobby(ServerPlayerEntity p) {

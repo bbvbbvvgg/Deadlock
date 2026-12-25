@@ -12,6 +12,7 @@ final class SavedMatch extends PersistentState {
     final Map<UUID,Integer> spentPoints = new HashMap<>();
     final Map<UUID,NbtCompound> stashes = new HashMap<>();
     final Map<UUID,Destination> returns = new LinkedHashMap<>();
+    final Map<UUID,Destination> rejuvenations = new LinkedHashMap<>();
     SavedMatch() { this(new MatchEngine()); }
     SavedMatch(MatchEngine game) { this.game=game; }
     @Override public NbtCompound writeNbt(NbtCompound n) {
@@ -25,12 +26,16 @@ final class SavedMatch extends PersistentState {
             roster.add(p);
         }
         n.put("roster",roster);
-        NbtList positions=new NbtList();
-        returns.forEach((id,d)->{NbtCompound p=new NbtCompound();p.putUuid("id",id);p.putString("world",d.world);p.putDouble("x",d.x);p.putDouble("y",d.y);p.putDouble("z",d.z);p.putFloat("yaw",d.yaw);p.putFloat("pitch",d.pitch);positions.add(p);});
-        n.put("returns",positions);
+        n.put("returns",positionsNbt(returns));n.put("rejuvenations",positionsNbt(rejuvenations));
         NbtList points=new NbtList();spentPoints.forEach((id,count)->{NbtCompound p=new NbtCompound();p.putUuid("id",id);p.putInt("spent",count);points.add(p);});n.put("points",points);
         NbtList storage=new NbtList();stashes.forEach((id,backup)->{NbtCompound p=new NbtCompound();p.putUuid("id",id);p.put("backup",backup.copy());storage.add(p);});n.put("stashes",storage);
         return n;
+    }
+    private static NbtList positionsNbt(Map<UUID,Destination> src){
+        NbtList list=new NbtList();src.forEach((id,d)->{NbtCompound p=new NbtCompound();p.putUuid("id",id);p.putString("world",d.world);p.putDouble("x",d.x);p.putDouble("y",d.y);p.putDouble("z",d.z);p.putFloat("yaw",d.yaw);p.putFloat("pitch",d.pitch);list.add(p);});return list;
+    }
+    private static void readPositions(NbtCompound n,String key,Map<UUID,Destination> out){
+        NbtList list=n.getList(key,NbtElement.COMPOUND_TYPE);for(int i=0;i<list.size();i++){var p=list.getCompound(i);out.put(p.getUuid("id"),new Destination(p.getString("world"),p.getDouble("x"),p.getDouble("y"),p.getDouble("z"),p.getFloat("yaw"),p.getFloat("pitch")));}
     }
     static SavedMatch read(NbtCompound n) {
         List<MatchEngine.Member> members=new ArrayList<>();
@@ -40,11 +45,7 @@ final class SavedMatch extends PersistentState {
             members.add(new MatchEngine.Member(p.getUuid("id"),p.getInt("team"),p.getString("hero"),p.getInt("souls"),p.getInt("earned"),p.getInt("kills"),p.getInt("deaths"),p.getLong("reviveAt"),p.getBoolean("bot")));
         }
         SavedMatch out=new SavedMatch(MatchEngine.load(new MatchEngine.Snapshot(n.getInt("schema"),MatchEngine.Phase.valueOf(n.getString("phase")),n.getLong("tick"),n.getInt("winner"),n.getLong("round"),members)));
-        NbtList positions=n.getList("returns",NbtElement.COMPOUND_TYPE);
-        for(int i=0;i<positions.size();i++){
-            NbtCompound p=positions.getCompound(i);
-            out.returns.put(p.getUuid("id"),new Destination(p.getString("world"),p.getDouble("x"),p.getDouble("y"),p.getDouble("z"),p.getFloat("yaw"),p.getFloat("pitch")));
-        }
+        readPositions(n,"returns",out.returns);readPositions(n,"rejuvenations",out.rejuvenations);
         NbtList points=n.getList("points",NbtElement.COMPOUND_TYPE);
         for(int i=0;i<points.size();i++){NbtCompound p=points.getCompound(i);out.spentPoints.put(p.getUuid("id"),Math.max(0,p.getInt("spent")));}
         NbtList storage=n.getList("stashes",NbtElement.COMPOUND_TYPE);

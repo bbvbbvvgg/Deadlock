@@ -70,17 +70,17 @@ public final class WorldModule implements WorldHooks, SpawnProvider, ObjectivePr
     record Respawn(int due,Role role,int team,Lane lane,Point pos,String name,int tier){}
     static final class Actor {
         final MobEntity e;final Role role;final int team;final Lane lane;final Point home;
-        final String name;final int tier; Siege.Objective objective;
+        final String name;final int tier; Siege.Objective objective;Lane dutyLane;String order="lane";Point goal;List<Point> route=List.of();int nextMacro,routeStep;
         int fire,action,shop,skill,expiry,orbsFor,orbValue,homeLife;boolean retreat;net.minecraft.entity.decoration.DisplayEntity.ItemDisplayEntity display;
-        Actor(MobEntity e,Role role,int team,Lane lane,Point home,String name,int tier){this.e=e;this.role=role;this.team=team;this.lane=lane;this.home=home;this.name=name;this.tier=tier;}
+        Actor(MobEntity e,Role role,int team,Lane lane,Point home,String name,int tier){this.e=e;this.role=role;this.team=team;this.lane=lane;this.home=home;this.name=name;this.tier=tier;this.dutyLane=lane;}
     }
     static final class Round {
-        private static final int CITY_VERSION=1,MAX_UNITS=168;
+        private static final int CITY_VERSION=2,MAX_UNITS=168;
         final MatchAccess m; final ServerWorld w; final String token="deadlockmc_session_"+UUID.randomUUID().toString().substring(0,8);
         final long round; final Siege siege=new Siege();final CitySave saved;
         final Map<UUID,Actor> actors=new LinkedHashMap<>();
         final List<Respawn> pending=new ArrayList<>(); final Map<UUID,Integer> portalCd=new HashMap<>();
-        final Map<UUID,Vec3d> lastPos=new HashMap<>();
+        StreetGraph streets;
         final BlockState[] palette=new BlockState[CityBlocks.M.values().length];
         CityBlocks plan;int cursor,age,waves,secured,denied;boolean ready=false,ended=false,urnWest=true,urnLive=false;
         int nextUrn=20*60*10,urnHold=0,urnAt=0,urnTeam=-1,rejuvUntil[]=new int[]{0,0};
@@ -91,7 +91,7 @@ public final class WorldModule implements WorldHooks, SpawnProvider, ObjectivePr
             for(var mat:CityBlocks.M.values()){Identifier id=new Identifier(mat.id());if(!Registries.BLOCK.containsId(id))throw new IllegalStateException("unknown "+id);palette[mat.ordinal()]=Registries.BLOCK.get(id).getDefaultState();}
             if(saved.round==round)siege.restore(saved.destroyed);else{saved.destroyed.clear();saved.round=round;saved.markDirty();}
             for(int t=0;t<2;t++){Point p=base(t);for(int x=-7;x<=7;x++)for(int z=-3;z<=3;z++)w.setBlockState(new BlockPos(p.x()+x,80,p.z()+z),Blocks.POLISHED_DEEPSLATE.getDefaultState(),Block.NOTIFY_LISTENERS);}
-            if(saved.cityVersion!=CITY_VERSION)plan=new CityBlocks();
+            CityBlocks geometry=new CityBlocks();streets=new StreetGraph(geometry);if(saved.cityVersion!=CITY_VERSION)plan=geometry;
             say("the cursed apple • york / broadway / greenwich");
             if(siege.winner()>=0){ended=true;m.win(siege.winner());}
         }
@@ -117,7 +117,7 @@ public final class WorldModule implements WorldHooks, SpawnProvider, ObjectivePr
                 ready=true;pin();registerRails();spawnWorld();say("lanes open • defend your patron");
             }
             age++;
-            if(age==1||age%500==0)wave();
+            if(age==1||age%(age<42000?500:400)==0)wave();
             if(age==2||age%100==0)balance();
             if(!pending.isEmpty()){var due=pending.stream().filter(q->q.due<=age).toList();pending.removeAll(due);
                 for(var q:due){if(q.role==Role.BOT)continue; spawn(q.role,q.team,q.lane,q.pos,q.name,q.tier);}}
@@ -140,7 +140,7 @@ public final class WorldModule implements WorldHooks, SpawnProvider, ObjectivePr
             for(int n=0;n<CAMPS.size();n++){var c=CAMPS.get(n);spawn(Role.CAMP,-1,Lane.BROADWAY,c.p(),c.name(),n%3);}
             spawn(Role.BOSS,-1,Lane.BROADWAY,MID,"mid boss",2);
         }
-        void wave(){waves++;for(int t=0;t<2;t++)for(var l:Lane.values())for(int i=0;i<3;i++){Point p=stand(l,t,85,i-1);spawn(i==2?Role.MEDIC:Role.TROOPER,t,l,p,i==2?"candle medic":"candle trooper",siege.supers(t,l)?1:0);}}
+        void wave(){waves++;for(int t=0;t<2;t++)for(var l:Lane.values())for(int i=0;i<4;i++){Point p=stand(l,t,85,i-2);spawn(i==3?Role.MEDIC:Role.TROOPER,t,l,p,i==3?"candle medic":i==2?"candle bruiser":"candle trooper",siege.supers(t,l)?1:0);}}
         static final String[] HEROES={"abrams","infernus","kelvin","vindicta","shiv","warden","haze","bebop","dynamo","wraith","lash","pocket"};
         final Map<String,Integer> botDeaths=new HashMap<>();
         void balance(){
@@ -153,9 +153,9 @@ public final class WorldModule implements WorldHooks, SpawnProvider, ObjectivePr
                 for(int i=0;i<desired&&add>0;i++){int index=i;
                     var catalog=Services.find(HeroCatalog.class);
                     String candidate=HEROES[(team*6+i)%HEROES.length];
-                    String hero=catalog.map(c->c.exists(candidate)?candidate:c.ids().isEmpty()?candidate:c.ids().get(index%c.ids().size())).orElse(candidate);
-                    if(botDeaths.getOrDefault(team+":"+hero,0)>age||bots.stream().anyMatch(a->a.name.equals(hero)))continue;
-                    var a=spawn(Role.BOT,team,Lane.values()[i%3],base(team),hero,0);if(a!=null){m.registerBot(a.e,team,hero);add--;}
+                    String hero=catalog.map(c->c.exists(candidate)?candidate:c.ids().isEmpty()?"abrams":c.ids().get(index%c.ids().size())).orElse("abrams");
+                    if(botDeaths.getOrDefault(team+":"+index,0)>age||bots.stream().anyMatch(a->a.tier==index))continue;
+                    var a=spawn(Role.BOT,team,Lane.values()[i%3],base(team),hero,index);if(a!=null){m.registerBot(a.e,team,hero);if(m.team(a.e)==team)add--;else remove(a);}
                 }
             }
         }
@@ -173,7 +173,7 @@ public final class WorldModule implements WorldHooks, SpawnProvider, ObjectivePr
                 case BOSS->EntityType.IRON_GOLEM;case ORB,CRYSTAL->EntityType.ALLAY;
             };
             MobEntity e=type.create(w);if(e==null)return null;
-            if(role==Role.BOT)e.setUuid(UUID.nameUUIDFromBytes(("deadlockmc:bot:"+round+":"+t+":"+name).getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+            if(role==Role.BOT)e.setUuid(UUID.nameUUIDFromBytes(("deadlockmc:bot:"+round+":"+t+":"+tier).getBytes(java.nio.charset.StandardCharsets.UTF_8)));
             e.refreshPositionAndAngles(p.x()+.5,p.y(),p.z()+.5,t==0?0:180,0);
             e.setAiDisabled(true);e.setPersistent();e.setCanPickUpLoot(false);e.setSilent(true);
             e.addCommandTag(ACTOR);e.addCommandTag(token);if(t<0)e.addCommandTag("deadlockmc_neutral");
@@ -181,7 +181,7 @@ public final class WorldModule implements WorldHooks, SpawnProvider, ObjectivePr
             if(role==Role.ORB||role==Role.CRYSTAL){e.setNoGravity(true);e.setGlowing(true);e.addCommandTag("deadlockmc_orb");}
             var max=e.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH);double hp=switch(role){
                 case BOT->Services.find(HeroCatalog.class).map(c->c.health(name)).orElse(22.0);
-                case TROOPER,MEDIC->tier>0?12:7.5;case ORB,CRYSTAL->1;
+                case TROOPER,MEDIC->(tier>0?12:role==Role.MEDIC?8.75:name.equals("candle bruiser")?10:7.5)*(age>=42000?1.5:1);case ORB,CRYSTAL->1;
                 case CAMP->12+tier*9;case BOSS->150;case OBJECTIVE->new int[]{48,100,34,54,105,130}[tier];};
             if(max!=null)max.setBaseValue(Math.max(1,Math.min(1024,hp)));e.setHealth(e.getMaxHealth());
             e.setCustomName(Text.literal((t==0?"◆ ":t==1?"◇ ":"")+name).formatted(t==0?Formatting.GOLD:t==1?Formatting.AQUA:Formatting.LIGHT_PURPLE));
@@ -189,6 +189,7 @@ public final class WorldModule implements WorldHooks, SpawnProvider, ObjectivePr
             if(role==Role.TROOPER||role==Role.MEDIC||role==Role.BOT){
                 e.equipStack(EquipmentSlot.HEAD,new ItemStack(role==Role.MEDIC?Items.WHITE_CANDLE:t==0?Items.YELLOW_CANDLE:Items.CYAN_CANDLE));
                 e.equipStack(EquipmentSlot.MAINHAND,new ItemStack(role==Role.MEDIC?Items.BLAZE_ROD:Items.CROSSBOW));
+                if(name.equals("candle bruiser"))e.equipStack(EquipmentSlot.MAINHAND,new ItemStack(Items.IRON_AXE));
                 if(role==Role.BOT)e.equipStack(EquipmentSlot.CHEST,new ItemStack(t==0?Items.GOLDEN_CHESTPLATE:Items.IRON_CHESTPLATE));
                 for(var slot:EquipmentSlot.values())e.setEquipmentDropChance(slot,0f);
             }
@@ -199,7 +200,7 @@ public final class WorldModule implements WorldHooks, SpawnProvider, ObjectivePr
         }
         void remove(Actor a){if(a.display!=null)a.display.discard();actors.remove(a.e.getUuid());m.unregisterActor(a.e);a.e.discard();}
         void shutdown(){shutdown(false);}
-        void shutdown(boolean preserveRoster){ended=true;if(urnCarrier!=null&&w.getEntity(urnCarrier) instanceof LivingEntity bearer)bearer.removeScoreboardTag("deadlockmc_urn_carrier");for(Actor a:new ArrayList<>(actors.values())){if(preserveRoster&&a.role==Role.BOT){actors.remove(a.e.getUuid());a.e.discard();}else remove(a);}pending.clear();portalCd.clear();lastPos.clear();
+        void shutdown(boolean preserveRoster){ended=true;if(urnCarrier!=null&&w.getEntity(urnCarrier) instanceof LivingEntity bearer)bearer.removeScoreboardTag("deadlockmc_urn_carrier");for(Actor a:new ArrayList<>(actors.values())){if(preserveRoster&&a.role==Role.BOT){actors.remove(a.e.getUuid());a.e.discard();}else remove(a);}pending.clear();portalCd.clear();
             Services.find(RailService.class).ifPresent(rs->rs.clearRails(w));unpin();}
         String status(){return "city "+(ready?"ready":("building "+(100*cursor/CityBlocks.N)+"%"))+" | waves "+waves+" | actors "+actors.size()+" | objectives down "+siege.snapshot().size()+" | souls secured/denied "+secured+"/"+denied+" | tick "+age;}
         void say(String s){for(var p:w.getPlayers())p.sendMessage(Text.literal(s).formatted(Formatting.GOLD),false);}
@@ -227,7 +228,16 @@ public final class WorldModule implements WorldHooks, SpawnProvider, ObjectivePr
                 if(age%80<4&&m.abilityPoints(e)>0){final int slot=(a.skill++)%4;Services.find(AbilityService.class).ifPresent(x->x.upgrade(e,slot));}
                 if(e.getHealth()<e.getMaxHealth()*.24f)a.retreat=true;
                 if(e.getHealth()>e.getMaxHealth()*.8f)a.retreat=false;
-                if(a.retreat){march(a,-1,.91);return;}
+                if(a.retreat){
+                    var home=base(a.team);route(a,home,.91,"retreat");return;
+                }
+                if(age>=a.nextMacro){a.nextMacro=age+95+(Math.abs(e.getId())%28);planBot(a);}
+                // A plausible bot will secure/deny visible souls instead of ignoring every orb.
+                if(age%12<4){
+                    Actor orb=actors.values().stream().filter(q->q.role==Role.ORB&&q.e.isAlive()&&e.squaredDistanceTo(q.e)<85&&sight(e,q.e))
+                        .max(Comparator.comparingInt(q->q.orbsFor==a.team?0:1)).orElse(null);
+                    if(orb!=null){face(e,orb.e);if(Services.find(CombatService.class).map(g->g.fire(e)).orElse(false))return;}
+                }
             }
             if(a.role==Role.MEDIC&&age%40<4){
                 LivingEntity wounded=null;double best=1;
@@ -251,16 +261,22 @@ public final class WorldModule implements WorldHooks, SpawnProvider, ObjectivePr
                     }else if(age>=a.fire){a.fire=age+11;hit(e,target,1.1f);}
                     if(d>15||d<4&&e.getHealth()<e.getMaxHealth()*.6)move(e,target.getX(),target.getZ(),d<4?-.5:.5);
                 }else if(a.role==Role.TROOPER||a.role==Role.MEDIC){
-                    if(age>=a.fire){a.fire=age+26+Math.floorMod(e.getId(),6);hit(e,target,a.tier==1?1.7f:1.05f);}
+                    if(a.name.equals("candle bruiser")&&d>2.65){move(e,target.getX(),target.getZ(),.68);}
+                    else if(age>=a.fire){a.fire=age+26+Math.floorMod(e.getId(),6);hit(e,target,(a.tier==1?1.7f:1.05f)*(a.name.equals("candle bruiser")?1.4f:1f));}
                 }else if(a.role==Role.OBJECTIVE||a.role==Role.BOSS||a.role==Role.CAMP){
                     if(age>=a.fire){a.fire=age+(a.role==Role.CAMP?28:a.role==Role.BOSS?24:22);hit(e,target,
                         a.role==Role.BOSS?3.5f:a.role==Role.CAMP?1.0f+a.tier*.35f:a.tier==1?3.25f:2.4f);}
                     if(a.role==Role.CAMP&&d>3&&a.home.distance2(e.getX(),e.getY(),e.getZ())<64)move(e,target.getX(),target.getZ(),.42);
                 }
             }else if(a.role==Role.TROOPER||a.role==Role.MEDIC||a.role==Role.BOT){
+                if(a.role==Role.BOT&&a.goal!=null){
+                    if(a.goal.distance2(e.getX(),e.getY(),e.getZ())>7){route(a,a.goal,.83,a.order);return;}
+                    if(a.order.equals("urn"))return;
+                    a.goal=null;a.route=List.of();a.order="lane";
+                }
                 // If this lane already breached the base, peel off to the two shrines, then patron.
                 if((a.team==0?1:-1)*e.getZ()>72){
-                    var step=siege.objectives().stream().filter(o->o.team()!=a.team&&siege.vulnerable(o)&&(o.lane()==a.lane||o.kind().ordinal()>=Siege.Kind.SHRINE.ordinal()))
+                    var step=siege.objectives().stream().filter(o->o.team()!=a.team&&siege.vulnerable(o)&&(o.lane()==a.dutyLane||o.kind().ordinal()>=Siege.Kind.SHRINE.ordinal()))
                         .min(Comparator.comparingDouble(o->o.pos().distance2(e.getX(),e.getY(),e.getZ())));
                     if(step.isPresent()){var dest=step.get().pos();move(e,dest.x()+.5,dest.z()+.5,.62);return;}
                 }
@@ -278,7 +294,9 @@ public final class WorldModule implements WorldHooks, SpawnProvider, ObjectivePr
                 if(!e.isAlive()||e==source||e.isInvulnerable()||e.isRemoved())continue;
                 int t=m.team(e);var b=actors.get(e.getUuid());
                 if(b!=null&&(b.role==Role.ORB||b.role==Role.CRYSTAL))continue;
-                if(a.team<0){if(!m.participant(e))continue;}else if(t<0||t==a.team)continue;
+                if(a.team<0){if(!m.participant(e))continue;}else if(t<0){
+                    if(a.role!=Role.BOT||b==null||!(a.order.equals("camp")&&b.role==Role.CAMP||a.order.equals("boss")&&b.role==Role.BOSS))continue;
+                }else if(t==a.team)continue;
                 double d=source.squaredDistanceTo(e);if(d>range*range)continue;
                 double bias=0;if(a.role==Role.OBJECTIVE&&b!=null&&(b.role==Role.TROOPER||b.role==Role.MEDIC))bias=-170;
                 if((a.role==Role.TROOPER||a.role==Role.MEDIC)&&b!=null&&b.role==Role.OBJECTIVE&&!siege.vulnerable(b.objective))continue;
@@ -292,9 +310,49 @@ public final class WorldModule implements WorldHooks, SpawnProvider, ObjectivePr
         void march(Actor a,int direction,double speed){
             var e=a.e;int sign=(a.team==0?1:-1)*direction;
             int dest=(int)Math.round(Math.max(-99,Math.min(99,e.getZ()+4*sign)));
-            double off=(a.e.getId()%3-1)*.52;double x=a.lane.x(dest)+.5+off;
+            double off=(a.e.getId()%3-1)*.52;double x=a.dutyLane.x(dest)+.5+off;
             if(direction<0&&Math.abs(dest)>91)x=.5;
             move(e,x,dest+.5,speed);
+        }
+        void planBot(Actor a){
+            var e=a.e;int advance=a.team==0?1:-1;
+            // Delivering the urn overrides ordinary lane routines; a fallen carrier drops it via death hooks.
+            if(Objects.equals(e.getUuid(),urnCarrier)){assign(a,urnWest?URN_EAST:URN_WEST,"urn");return;}
+            if(urnLive&&urnCarrier==null&&a.tier==1&&urnDrop!=null){assign(a,urnDrop,"pickup");return;}
+            if(a.tier>=4&&age>20*210){
+                var boss=actors.values().stream().filter(v->v.role==Role.BOSS).findFirst().orElse(null);
+                long allies=m.participants().stream().filter(v->m.team(v)==a.team&&Math.abs(v.getZ())<37).count();
+                if(boss!=null&&allies>=3&&Math.abs(e.getZ())<28){assign(a,new Point(-5,81,1),"boss");return;}
+            }
+            // Avoid shopping while an enemy is within direct combat range.
+            if(m.souls(e)>=800&&age>=a.shop&&m.participant(e)){
+                var shop=SHOPS.stream().map(Place::p).filter(p->Integer.signum(p.z())==(a.team==0?-1:1))
+                    .min(Comparator.comparingDouble(p->p.distance2(e.getX(),e.getY(),e.getZ()))).orElse(null);
+                if(shop!=null&&shop.distance2(e.getX(),e.getY(),e.getZ())<1600){assign(a,shop,"buy");a.shop=age+190;return;}
+            }
+            // Two roamers can catch a deep enemy wave or clear a nearby camp between pushes.
+            if(a.tier>=4&&age>1200){
+                Actor threat=actors.values().stream().filter(v->v.team==1-a.team&&(v.role==Role.TROOPER||v.role==Role.MEDIC)&&v.e.getZ()*advance< -38)
+                    .min(Comparator.comparingDouble(v->v.e.getZ()*advance)).orElse(null);
+                if(threat!=null){a.dutyLane=threat.lane;assign(a,a.dutyLane.ground((int)threat.e.getZ()-advance*3),"defend");return;}
+                Actor camp=actors.values().stream().filter(v->v.role==Role.CAMP&&e.squaredDistanceTo(v.e)<750)
+                    .min(Comparator.comparingDouble(v->e.squaredDistanceTo(v.e))).orElse(null);
+                if(camp!=null){assign(a,camp.home,"camp");return;}
+            }
+            a.dutyLane=a.lane;if(a.goal!=null&&!a.order.equals("retreat")){a.goal=null;a.route=List.of();}a.order="lane";
+        }
+        void assign(Actor a,Point target,String order){if(!target.equals(a.goal)||!a.order.equals(order))a.route=List.of();a.goal=target;a.order=order;}
+        void route(Actor a,Point target,double speed,String order){
+            if(!target.equals(a.goal)||!order.equals(a.order))assign(a,target,order);
+            if(a.route.isEmpty()||a.routeStep>=a.route.size()){
+                a.route=streets.path(a.e.getBlockX(),a.e.getBlockZ(),target.x(),target.z());a.routeStep=0;
+                if(a.route.isEmpty()){march(a,order.equals("retreat")?-1:1,speed);return;}
+            }
+            var p=a.route.get(a.routeStep);
+            if(Math.hypot(p.x()+.5-a.e.getX(),p.z()+.5-a.e.getZ())<.65){
+                if(++a.routeStep>=a.route.size()){a.route=List.of();return;}p=a.route.get(a.routeStep);
+            }
+            move(a.e,p.x()+.5,p.z()+.5,speed);
         }
         void move(MobEntity e,double x,double z,double s){
             Vec3d step=new Vec3d(x-e.getX(),0,z-e.getZ());double n=step.length();if(n<.08)return;
@@ -303,6 +361,9 @@ public final class WorldModule implements WorldHooks, SpawnProvider, ObjectivePr
             e.setYaw((float)Math.toDegrees(Math.atan2(-delta.x,delta.z)));e.setHeadYaw(e.getYaw());e.setBodyYaw(e.getYaw());
         }
         void hit(MobEntity a,LivingEntity b,float hp){
+            if(b.getCommandTags().contains("deadlockmc_structure")&&age>=12000&&!b.getName().getString().contains("patron")){
+                hp*=1+(float)Math.min(.25,(age-12000)/96000.0);
+            }
             if(!a.isAlive()||!b.isAlive()||b.isInvulnerable())return;var damage=Services.find(DamageService.class);
             if(damage.isPresent())damage.get().damage(a,b,hp,DamageService.Kind.OBJECTIVE);
             else b.damage(w.getDamageSources().mobAttack(a),hp);
@@ -331,7 +392,7 @@ public final class WorldModule implements WorldHooks, SpawnProvider, ObjectivePr
                         if(siege.winner()>=0){ended=true;m.win(siege.winner());}
                     }
                 }
-                case BOT->{botDeaths.put(a.team+":"+a.name,age+20*(8+Math.min(9,age/1200)));} 
+                case BOT->{botDeaths.put(a.team+":"+a.tier,age+20*(8+Math.min(9,age/1200)));} 
                 case CAMP->{if(kt>=0&&killer!=null)m.addSouls(killer,75+a.tier*50);pending.add(new Respawn(age+1200+400*a.tier,Role.CAMP,-1,a.lane,a.home,a.name,a.tier));}
                 case BOSS->{say("mid boss down • rejuvenators forming");for(int i=0;i<3;i++)pending.add(new Respawn(age+130,Role.CRYSTAL,-1,Lane.BROADWAY,new Point((i-1)*3,71,2),"rejuvenator",2));pending.add(new Respawn(age+20*60*6,Role.BOSS,-1,Lane.BROADWAY,MID,"mid boss",2));}
                 case CRYSTAL->{if(kt>=0){rejuvUntil[kt]=age+2400;rewardTeam(kt,100);say("rejuvenator claimed • team "+kt);}}
@@ -356,6 +417,7 @@ public final class WorldModule implements WorldHooks, SpawnProvider, ObjectivePr
         void environmental(){
             for(var e:m.participants()){
                 if(e.getWorld()!=w||!e.isAlive())continue;int team=m.team(e);if(team<0)continue;
+                if(base(team).distance2(e.getX(),e.getY(),e.getZ())<=36&&age%20<4)e.heal(Math.max(.5f,e.getMaxHealth()*.06f));
                 if(rejuvUntil[team]>age&&age%40<4)e.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION,45,0,false,false));
                 if(!(e instanceof ServerPlayerEntity p))continue;
                 if(e.getY()<59){Point base=base(team);p.teleport(w,base.x()+.5,base.y(),base.z()+.5,p.getYaw(),p.getPitch());}

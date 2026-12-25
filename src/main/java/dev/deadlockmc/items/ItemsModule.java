@@ -45,6 +45,7 @@ public final class ItemsModule {
         if(!ServerPlayNetworking.canSend(p,STATE)||!rt.member(p))return;var b=rt.build(p);PacketByteBuf q=PacketByteBufs.create();
         q.writeBoolean(open);q.writeBoolean(rt.near(p));q.writeVarInt(rt.flex(p));q.writeVarInt(rt.game.souls(p));q.writeString(msg,160);q.writeVarInt(b.ids().size());
         for(var id:b.ids()){q.writeString(id,80);q.writeVarInt(b.refund(id));q.writeVarInt((int)Math.min(864000,b.remaining(id,rt.game.tick())));}
+        q.writeVarInt(b.egg.price()); // backward-compatible optional trailer
         ServerPlayNetworking.send(p,STATE,q);
     }
     private ItemsModule(){}

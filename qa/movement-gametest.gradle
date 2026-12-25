@@ -1,0 +1,20 @@
+// Test-only Fabric mod for reproducible checks in an actual generated server world. Not packaged in release JAR.
+sourceSets {
+    movementTest {
+        java.srcDirs=['qa/movement/java']
+        resources.srcDirs=['qa/movement/resources']
+        compileClasspath+=main.output+main.compileClasspath
+        runtimeClasspath+=output+compileClasspath+main.runtimeClasspath
+    }
+}
+loom {
+    mods { deadlockmc { sourceSet sourceSets.main }; deadlockmc_movement_test { sourceSet sourceSets.movementTest } }
+    runs {
+        movementGameTest {
+            server(); name 'Movement terrain GameTest'; source sourceSets.movementTest
+            runDir 'build/movement-gametest'
+            vmArg '-Dfabric-api.gametest'
+            vmArg "-Dfabric-api.gametest.report-file=${layout.buildDirectory.file('movement-gametest/report.xml').get().asFile}"
+        }
+    }
+}

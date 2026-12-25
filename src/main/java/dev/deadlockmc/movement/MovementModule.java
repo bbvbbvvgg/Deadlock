@@ -9,6 +9,7 @@ import dev.deadlockmc.api.Services;
 import dev.deadlockmc.api.StatsProvider;
 import dev.deadlockmc.movement.physics.*;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
@@ -26,7 +27,7 @@ import net.minecraft.world.RaycastContext;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicReference;
+
 
 /** Common/server only. Every state change happens on the logical server thread. */
 public final class MovementModule {
@@ -38,13 +39,14 @@ public final class MovementModule {
     private static final Map<LivingEntity,BotMeter> botMeters=new WeakHashMap<>();
     private record BotMeter(double charge,long tick,int capacity) {}
     // Existing connections have one overwrite-only mailbox. Receiving more input cannot enqueue more server tasks.
-    private static final Map<UUID,AtomicReference<MoveInput>> mail=new ConcurrentHashMap<>();
+    private static final Map<UUID,IntentMailbox> mail=new ConcurrentHashMap<>();
     private static final class Session {
-        final MovementState state; final TerrainTraversal terrain=new TerrainTraversal(); final ServerPlayerEntity player; final ServerWorld world; final String hero;
-        MoveInput input=MoveInput.NONE; boolean requestedDash,assistedJump; TraversalPose sentPose=TraversalPose.STAND; int lastRailCorrection=-100, lastInput,damageTick=-10000; V3 priorPosition;
+        final MovementState state; final TerrainTraversal terrain=new TerrainTraversal(); final ServerPlayerEntity player; final ServerWorld world; final long round; String hero;
+        MoveInput input=MoveInput.NONE; boolean requestedDash,assistedJump; TraversalPose sentPose=TraversalPose.STAND; int pressedOnce, lastRailCorrection=-100, lastInput,damageTick=-10000,attackTick=-10000; V3 priorPosition;
+        MovementState.Mode traceMode=MovementState.Mode.NORMAL;V3 traceStart=V3.ZERO;int traceTick;
         MovementState.Display lastSent; double lastSpeed=Double.NaN; float lastHealth;
         Session(ServerPlayerEntity p,MovementState.Tuning tuning,String hero) {
-            player=p;world=p.getServerWorld();state=new MovementState(tuning);this.hero=hero;
+            player=p;world=p.getServerWorld();state=new MovementState(tuning);this.hero=hero;round=match.roundId();
             priorPosition=vec(p.getPos());lastHealth=p.getHealth();
         }
     }
@@ -58,13 +60,20 @@ public final class MovementModule {
             @Override public void registerRail(ServerWorld world,String id,int team,double[][] points){MovementModule.registerRail(world,id,team,points);}
             @Override public void clearRails(ServerWorld world){MovementModule.clearRails(world);}
         });
-        ServerPlayConnectionEvents.JOIN.register((handler,sender,server)->mail.put(handler.player.getUuid(),new AtomicReference<>()));
+        ServerPlayConnectionEvents.JOIN.register((handler,sender,server)->mail.put(handler.player.getUuid(),new IntentMailbox()));
         ServerPlayConnectionEvents.DISCONNECT.register((handler,server)->{UUID id=handler.player.getUuid();mail.remove(id);remove(id);});
         ServerPlayNetworking.registerGlobalReceiver(MovementIds.INPUT,(server,p,handler,buf,reply)->{
             if(buf.readableBytes()!=3)return;
             int bits=buf.readUnsignedByte(),f=buf.readByte(),s=buf.readByte();
             if(bits>MoveInput.ALL||f < -1||f>1||s < -1||s>1)return;
-            var box=mail.get(p.getUuid());if(box!=null)box.set(new MoveInput(bits,f,s));
+            var box=mail.get(p.getUuid());if(box!=null)box.offer(new MoveInput(bits,f,s));
+        });
+        ServerLivingEntityEvents.ALLOW_DAMAGE.register((target,source,amount)->{
+            // Observe an attempted hit without altering vanilla or another mod's decision.
+            if(source.getAttacker() instanceof ServerPlayerEntity actor&&amount>0){
+                var data=sessions.get(actor.getUuid());if(data!=null&&match.participant(actor))data.attackTick=actor.age;
+            }
+            return true;
         });
         ServerTickEvents.END_SERVER_TICK.register(MovementModule::tick);
         ServerLifecycleEvents.SERVER_STOPPED.register(s->{for(UUID id:List.copyOf(sessions.keySet()))remove(id);railWorlds.clear();mail.clear();botMeters.clear();});
@@ -105,28 +114,31 @@ public final class MovementModule {
     private static void remove(UUID id){
         Session s=sessions.remove(id);if(s==null)return;
         var a=s.player.getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED);if(a!=null)a.removeModifier(SPEED_ID);
-        var b=mail.get(id);if(b!=null)b.set(null);
+        var b=mail.get(id);if(b!=null)b.clear();
     }
     private static double bound(double x,double lo,double hi){return Double.isFinite(x)?Math.max(lo,Math.min(hi,x)):lo;}
-    private static int baseStamina(String id){return (int)Math.round(Services.find(HeroCatalog.class).map(c->c.stamina(id)).orElse(3.0));}
+    private static int baseStamina(String id){return (int)Math.round(Services.find(HeroCatalog.class).map(c->c.stamina(id)).orElse((double)HeroMotion.of(id).stamina()));}
     private static MovementState.Tuning tuning(LivingEntity p,String hero){
+        HeroMotion profile=HeroMotion.of(hero);
         return new MovementState.Tuning(baseStamina(hero)+(int)Math.round(StatsProvider.get(p,"stamina")),
-            (int)Math.round(100/bound(1+StatsProvider.get(p,"stamina_regen_mult"),.25,4)),
-            1+StatsProvider.get(p,"dash_distance_mult"),1+StatsProvider.get(p,"move_speed_mult"),1+StatsProvider.get(p,"slide_mult"));
+            (int)Math.round(profile.regenTicks()/bound(1+StatsProvider.get(p,"stamina_regen_mult"),.25,4)),
+            1+StatsProvider.get(p,"dash_distance_mult"),1+StatsProvider.get(p,"move_speed_mult"),1+StatsProvider.get(p,"slide_mult"),profile);
     }
     private static void tick(MinecraftServer server){
         for(ServerPlayerEntity p:server.getPlayerManager().getPlayerList()){
             UUID id=p.getUuid();
             // Always consume the newest sample, including when outside a match; stale actions never replay later.
-            var slot=mail.get(id);MoveInput newest=slot==null?null:slot.getAndSet(null);
+            var slot=mail.get(id);IntentMailbox.Batch newest=slot==null?null:slot.drain();
             if(!match.active()||!match.participant(p)||match.world()!=p.getServerWorld()||!p.isAlive()||p.isSpectator()){
                 remove(id);continue;
             }
             String hero=match.hero(p);MovementState.Tuning t=tuning(p,hero);Session s=sessions.get(id);
-            if(s==null||s.player!=p||s.world!=p.getServerWorld()||!Objects.equals(hero,s.hero)){
+            if(s==null||s.player!=p||s.world!=p.getServerWorld()||s.round!=match.roundId()){
                 remove(id);s=new Session(p,t,hero);sessions.put(id,s);
             }
-            if(newest!=null){s.input=newest;s.lastInput=p.age;}else if(p.age-s.lastInput>8)s.input=MoveInput.NONE;
+            if(!Objects.equals(hero,s.hero)){s.hero=hero;s.state.interrupt(true);s.terrain.reset();}
+            s.pressedOnce=0;
+            if(newest!=null){s.input=newest.held();s.pressedOnce=newest.pressed();s.lastInput=p.age;}else if(p.age-s.lastInput>8)s.input=MoveInput.NONE;
             if(p.hasVehicle()||p.isFallFlying()||p.isTouchingWater()||p.isInLava()||p.isSleeping()){
                 // Suppress traversal without granting a fresh meter when someone steps in/out of water.
                 s.terrain.reset();s.state.interrupt(true);s.input=MoveInput.NONE;
@@ -150,8 +162,9 @@ public final class MovementModule {
         // Modifier is temporary, unique to this module and removed on exit, respawn, dimension switch, or shutdown.
         // On taking damage only the movement bonus is slowed, never the player's unmodified base speed.
         boolean cc=stunned(p);boolean noDash=cc||StatsProvider.get(p,"dash_locked")>0;
-        double bonus=.27+StatsProvider.get(p,"move_speed_mult")+(p.isSprinting()?StatsProvider.get(p,"sprint_speed_mult"):0);
-        double speed=cc?-.97:bound(bonus>0&&p.age-s.damageTick<25?bonus*.8:bonus,-.65,1.55);
+        double speed=cc?-.97:t.profile().walkMultiplier(p.isSprinting(),p.age-Math.max(s.damageTick,s.attackTick)>=80,
+            StatsProvider.get(p,"move_speed_mult"),StatsProvider.get(p,"sprint_speed_mult"),p.age-s.damageTick<25)-1;
+        speed=bound(speed,-.97,2.2);
         if(Double.compare(speed,s.lastSpeed)!=0){
             var attr=p.getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED);
             if(attr!=null){attr.removeModifier(SPEED_ID);attr.addTemporaryModifier(new EntityAttributeModifier(SPEED_ID,"Deadlock traversal",speed,EntityAttributeModifier.Operation.MULTIPLY_BASE));}
@@ -166,7 +179,7 @@ public final class MovementModule {
             var floor=world.raycast(new RaycastContext(sample,sample.add(0,-1.7,0),RaycastContext.ShapeType.COLLIDER,RaycastContext.FluidHandling.NONE,p));
             if(floor.getType()==HitResult.Type.BLOCK)slope=bound(p.getY()-floor.getPos().y,-.65,.65);
         }
-        MoveInput in=s.requestedDash?new MoveInput(s.input.keys()|MoveInput.DASH,s.input.forward(),s.input.strafe()):s.input;s.requestedDash=false;
+        MoveInput in=new MoveInput(s.input.keys()|s.pressedOnce|(s.requestedDash?MoveInput.DASH:0),s.input.forward(),s.input.strafe());s.requestedDash=false;
         if(cc){s.state.interrupt(true);in=MoveInput.NONE;}else if(noDash){s.state.interrupt(false);in=new MoveInput(in.keys()&~MoveInput.DASH,in.forward(),in.strafe());}
         TerrainTraversal.Assist assist=s.terrain.visit(p,in,cc||hit||s.state.mode()!=MovementState.Mode.NORMAL);
         if(!in.held(MoveInput.JUMP))s.assistedJump=false;
@@ -176,6 +189,7 @@ public final class MovementModule {
             s.state.mode()!=MovementState.Mode.RAIL&&block,hit,measured,match.team(p)),t,railWorlds.getOrDefault(world,Collections.emptyMap()).values());
         if(assist!=null&&result.railFeet()==null&&result.impulse()==null){
             result=new MovementState.Result(assist.impulse(),null,assist.action());p.fallDistance=0;
+            if(assist.action()==MovementState.Action.MANTLE)s.state.onLedgeOrRail();
         }
         if(result.railFeet()!=null){
             s.terrain.reset();
@@ -196,8 +210,17 @@ public final class MovementModule {
             }
             p.fallDistance=0;
         }else if(result.impulse()!=null)sendVelocity(p,result.impulse());
-        if(Boolean.getBoolean("deadlockmc.qaMovement")&&result.action()!=MovementState.Action.NONE)
-            org.slf4j.LoggerFactory.getLogger("DeadlockMovementQA").info("action={} t={} x={} y={} z={} stamina={} mode={}",result.action(),p.age,p.getX(),p.getY(),p.getZ(),s.state.display(result.action()).charge100(),s.state.mode());
+        if(Boolean.getBoolean("deadlockmc.qaMovement")){
+            var log=org.slf4j.LoggerFactory.getLogger("DeadlockMovementQA");
+            if(result.action()!=MovementState.Action.NONE)
+                log.info("action={} t={} x={} y={} z={} stamina={} mode={}",result.action(),p.age,p.getX(),p.getY(),p.getZ(),s.state.display(result.action()).charge100(),s.state.mode());
+            var current=s.state.mode();
+            if(s.traceMode!=current){
+                if(s.traceMode!=MovementState.Mode.NORMAL){V3 delta=pos.sub(s.traceStart);
+                    log.info("end={} ticks={} measuredXZ={} dy={} next={} action={}",s.traceMode,p.age-s.traceTick,delta.horizontal(),delta.y(),current,result.action());}
+                s.traceStart=pos;s.traceTick=p.age;s.traceMode=current;
+            }
+        }
         if(result.action()==MovementState.Action.WALL_JUMP||result.action()==MovementState.Action.AIR_JUMP||result.action()==MovementState.Action.DASH_JUMP)
             p.fallDistance=0;
         sendState(p,s,result.action());
@@ -215,7 +238,7 @@ public final class MovementModule {
         if(!ServerPlayNetworking.canSend(recipient,MovementIds.POSE))return;
         var b=PacketByteBufs.create();b.writeVarInt(subject.getId());b.writeByte(pose.ordinal());ServerPlayNetworking.send(recipient,MovementIds.POSE,b);
     }
-    private static boolean clearSweep(ServerWorld world,ServerPlayerEntity p,V3 delta){
+    static boolean clearSweep(ServerWorld world,ServerPlayerEntity p,V3 delta){
         int n=Math.max(1,(int)Math.ceil(delta.length()/.24));if(n>18)return false;
         for(int i=1;i<=n;i++){V3 d=delta.mul(i/(double)n);Box box=p.getBoundingBox().offset(d.x(),d.y(),d.z()).contract(.018,.012,.018);
             if(!world.getWorldBorder().contains(box)||box.minY<world.getBottomY()||box.maxY>=world.getTopY()||!world.isSpaceEmpty(p,box))return false;

@@ -14,6 +14,7 @@ public final class DeadlockClient implements ClientModInitializer {
         });
         ClientPlayConnectionEvents.DISCONNECT.register((handler,client)->ClientState.reset());
         dev.deadlockmc.platform.client.LobbyClient.init();
+        dev.deadlockmc.platform.client.MatchHud.init();
         Modules.client();
     }
 }
