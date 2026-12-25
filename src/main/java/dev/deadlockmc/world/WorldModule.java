@@ -56,6 +56,13 @@ public final class WorldModule implements WorldHooks, SpawnProvider, ObjectivePr
     }
     @Override public void onMatchStop(ServerWorld w){if(r!=null&&r.w==w){r.shutdown();r=null;}}
     @Override public int destroyedEnemyWalkers(int team){return r!=null&&(team==0||team==1)?r.siege.walkersFallen(1-team):0;}
+    @Override public boolean consumeRejuvenation(LivingEntity victim){
+        // AFTER_DEATH on a bot runs after its HP has reached zero: participant(victim) is false here.
+        if(r==null||r.ended||victim==null||victim.getWorld()!=r.w||match.team(victim)<0||
+                !r.saved.reviveCredits.remove(victim.getUuid()))return false;
+        if(!(victim instanceof ServerPlayerEntity))r.quickBotReturns.put(victim.getUuid(),victim.getBlockPos());
+        r.saved.markDirty();return true;
+    }
     @Override public boolean atShop(LivingEntity e,int t){
         if(r==null||e.getWorld()!=r.w||t<0||t>1)return false;
         int s=t==0?-1:1;
@@ -89,7 +96,7 @@ public final class WorldModule implements WorldHooks, SpawnProvider, ObjectivePr
             saved=w.getPersistentStateManager().getOrCreate(CitySave::read,CitySave::new,"deadlock_city_v1");}
         void start(){
             for(var mat:CityBlocks.M.values()){Identifier id=new Identifier(mat.id());if(!Registries.BLOCK.containsId(id))throw new IllegalStateException("unknown "+id);palette[mat.ordinal()]=Registries.BLOCK.get(id).getDefaultState();}
-            if(saved.round==round)siege.restore(saved.destroyed);else{saved.destroyed.clear();saved.round=round;saved.markDirty();}
+            if(saved.round==round)siege.restore(saved.destroyed);else{saved.destroyed.clear();saved.reviveCredits.clear();saved.round=round;saved.markDirty();}
             for(int t=0;t<2;t++){Point p=base(t);for(int x=-7;x<=7;x++)for(int z=-3;z<=3;z++)w.setBlockState(new BlockPos(p.x()+x,80,p.z()+z),Blocks.POLISHED_DEEPSLATE.getDefaultState(),Block.NOTIFY_LISTENERS);}
             CityBlocks geometry=new CityBlocks();streets=new StreetGraph(geometry);if(saved.cityVersion!=CITY_VERSION)plan=geometry;
             say("the cursed apple • york / broadway / greenwich");
@@ -118,7 +125,7 @@ public final class WorldModule implements WorldHooks, SpawnProvider, ObjectivePr
             }
             age++;
             if(age==1||age%(age<42000?500:400)==0)wave();
-            if(age==2||age%100==0)balance();
+            if(age==2||age%100==0||botDeaths.containsValue(age))balance();
             if(!pending.isEmpty()){var due=pending.stream().filter(q->q.due<=age).toList();pending.removeAll(due);
                 for(var q:due){if(q.role==Role.BOT)continue; spawn(q.role,q.team,q.lane,q.pos,q.name,q.tier);}}
             if(age%4==0){
@@ -143,6 +150,19 @@ public final class WorldModule implements WorldHooks, SpawnProvider, ObjectivePr
         void wave(){waves++;for(int t=0;t<2;t++)for(var l:Lane.values())for(int i=0;i<4;i++){Point p=stand(l,t,85,i-2);spawn(i==3?Role.MEDIC:Role.TROOPER,t,l,p,i==3?"candle medic":i==2?"candle bruiser":"candle trooper",siege.supers(t,l)?1:0);}}
         static final String[] HEROES={"abrams","infernus","kelvin","vindicta","shiv","warden","haze","bebop","dynamo","wraith","lash","pocket"};
         final Map<String,Integer> botDeaths=new HashMap<>();
+        final Map<UUID,BlockPos> quickBotReturns=new HashMap<>();
+        static UUID botId(long round,int team,int index){
+            return UUID.nameUUIDFromBytes(("deadlockmc:bot:"+round+":"+team+":"+index).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        }
+        Point botReturn(int team,int index){
+            var foot=quickBotReturns.get(botId(round,team,index));
+            if(foot==null||w.isOutOfHeightLimit(foot)||!w.getWorldBorder().contains(foot)||!w.isChunkLoaded(foot))return base(team);
+            // Conservative space for either humanoid body; never place a revived bot inside walls or mid-air.
+            if(!w.getFluidState(foot).isEmpty()||!w.getFluidState(foot.up()).isEmpty()||
+               !w.getBlockState(foot.down()).isSideSolidFullSquare(w,foot.down(),Direction.UP)||
+               !w.isSpaceEmpty(null,new Box(foot.getX()+.15,foot.getY(),foot.getZ()+.15,foot.getX()+.85,foot.getY()+2,foot.getZ()+.85)))return base(team);
+            return new Point(foot.getX(),foot.getY(),foot.getZ());
+        }
         void balance(){
             for(int t=0;t<2;t++){final int team=t;int humans=(int)m.participants().stream().filter(e->e instanceof ServerPlayerEntity&&m.team(e)==team).count();
                 var bots=actors.values().stream().filter(a->a.role==Role.BOT&&a.team==team&&a.e.isAlive()).toList();
@@ -155,7 +175,7 @@ public final class WorldModule implements WorldHooks, SpawnProvider, ObjectivePr
                     String candidate=HEROES[(team*6+i)%HEROES.length];
                     String hero=catalog.map(c->c.exists(candidate)?candidate:c.ids().isEmpty()?"abrams":c.ids().get(index%c.ids().size())).orElse("abrams");
                     if(botDeaths.getOrDefault(team+":"+index,0)>age||bots.stream().anyMatch(a->a.tier==index))continue;
-                    var a=spawn(Role.BOT,team,Lane.values()[i%3],base(team),hero,index);if(a!=null){m.registerBot(a.e,team,hero);if(m.team(a.e)==team)add--;else remove(a);}
+                    var a=spawn(Role.BOT,team,Lane.values()[i%3],botReturn(team,index),hero,index);if(a!=null){m.registerBot(a.e,team,hero);if(m.team(a.e)==team){add--;botDeaths.remove(team+":"+index);quickBotReturns.remove(a.e.getUuid());}else remove(a);}
                 }
             }
         }
@@ -173,12 +193,13 @@ public final class WorldModule implements WorldHooks, SpawnProvider, ObjectivePr
                 case BOSS->EntityType.IRON_GOLEM;case ORB,CRYSTAL->EntityType.ALLAY;
             };
             MobEntity e=type.create(w);if(e==null)return null;
-            if(role==Role.BOT)e.setUuid(UUID.nameUUIDFromBytes(("deadlockmc:bot:"+round+":"+t+":"+tier).getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+            if(role==Role.BOT)e.setUuid(botId(round,t,tier));
             e.refreshPositionAndAngles(p.x()+.5,p.y(),p.z()+.5,t==0?0:180,0);
             e.setAiDisabled(true);e.setPersistent();e.setCanPickUpLoot(false);e.setSilent(true);
             e.addCommandTag(ACTOR);e.addCommandTag(token);if(t<0)e.addCommandTag("deadlockmc_neutral");
             if(role==Role.OBJECTIVE)e.addCommandTag("deadlockmc_structure");
             if(role==Role.ORB||role==Role.CRYSTAL){e.setNoGravity(true);e.setGlowing(true);e.addCommandTag("deadlockmc_orb");}
+            if(role==Role.CRYSTAL)e.addCommandTag("deadlockmc_rejuv_crystal");
             var max=e.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH);double hp=switch(role){
                 case BOT->Services.find(HeroCatalog.class).map(c->c.health(name)).orElse(22.0);
                 case TROOPER,MEDIC->(tier>0?12:role==Role.MEDIC?8.75:name.equals("candle bruiser")?10:7.5)*(age>=42000?1.5:1);case ORB,CRYSTAL->1;
@@ -392,10 +413,13 @@ public final class WorldModule implements WorldHooks, SpawnProvider, ObjectivePr
                         if(siege.winner()>=0){ended=true;m.win(siege.winner());}
                     }
                 }
-                case BOT->{botDeaths.put(a.team+":"+a.tier,age+20*(8+Math.min(9,age/1200)));} 
+                case BOT->{long remaining=m.respawnTicksRemaining(e);botDeaths.put(a.team+":"+a.tier,age+(int)(remaining>0?remaining:20*(8+Math.min(9,age/1200))));}
                 case CAMP->{if(kt>=0&&killer!=null)m.addSouls(killer,75+a.tier*50);pending.add(new Respawn(age+1200+400*a.tier,Role.CAMP,-1,a.lane,a.home,a.name,a.tier));}
                 case BOSS->{say("mid boss down • rejuvenators forming");for(int i=0;i<3;i++)pending.add(new Respawn(age+130,Role.CRYSTAL,-1,Lane.BROADWAY,new Point((i-1)*3,71,2),"rejuvenator",2));pending.add(new Respawn(age+20*60*6,Role.BOSS,-1,Lane.BROADWAY,MID,"mid boss",2));}
-                case CRYSTAL->{if(kt>=0){rejuvUntil[kt]=age+2400;rewardTeam(kt,100);say("rejuvenator claimed • team "+kt);}}
+                case CRYSTAL->{if(kt>=0&&killer!=null&&m.participant(killer)){
+                    saved.reviveCredits.add(killer.getUuid());saved.markDirty();
+                    rejuvUntil[kt]=age+2400;rewardTeam(kt,100);say("rejuvenator claimed • "+killer.getName().getString());
+                }}
                 case TROOPER,MEDIC->{
                     int claim=1-a.team;
                     LivingEntity recipient=killer!=null&&m.participant(killer)&&kt==claim?killer:nearestHero(claim,e.getPos(),18);

@@ -23,6 +23,7 @@ public final class WorldGameTests implements FabricGameTest {
         var srv=c.getWorld().getServer();var match=Services.find(MatchAccess.class).orElseThrow();
         var cmd=srv.getCommandManager();cmd.executeWithPrefix(srv.getCommandSource(),"deadlock exhibition");
         var arena=match.world();ok(match.active()&&arena!=null&&WorldModule.isArena(arena),"dedicated arena did not start");
+        if(Boolean.getBoolean("deadlockmc.qa.rejuv")){rejuvIntegration(c,match,arena);return;}
         Set<UUID> wave0=new HashSet<>(),roster=new HashSet<>();Map<UUID,Double> initialZ=new HashMap<>();
         long[] counters={0,0};int[] maxima={0,0,0,0}; double[] maxTravel={0};
         for(int tick:new int[]{160,320,520,740,1000,1200}){
@@ -54,12 +55,15 @@ public final class WorldGameTests implements FabricGameTest {
         c.waitAndRun(1270,()->{ok(npcs(arena).isEmpty()&&art(arena)==0,"actors/sculptures leaked after match stop");System.out.println("WORLD-CLEANUP ownedActors=0 ownedDisplays=0");
             if(!Boolean.getBoolean("deadlockmc.qa.long")){c.complete();return;}
             cmd.executeWithPrefix(srv.getCommandSource(),"deadlock exhibition");ok(match.active(),"second round not started");
-            for(int t=1770;t<=29270;t+=500){int at=t;c.waitAndRun(at-1270,()->{
+        });
+        // Do not enqueue timed actions while TestState is iterating the same callback map.
+        if(Boolean.getBoolean("deadlockmc.qa.long")){
+            for(int t=1770;t<=29270;t+=500){int at=t;c.runAtTick(at,()->{
                 if(!match.active()){System.out.println("WORLD-LONG naturalVictory=true checkpoint="+(at-1270));cmd.executeWithPrefix(srv.getCommandSource(),"deadlock stop");c.complete();return;}
                 var all=npcs(arena);int structures=(int)all.stream().filter(e->e.getCommandTags().contains("deadlockmc_structure")).count();
                 System.out.printf("WORLD-LONG tick=%d heroes=%d actors=%d structuresAlive=%d walkersDown=%d/%d wallet=%d%n",at-1270,match.participants().size(),all.size(),structures,Services.find(ObjectiveProgress.class).orElseThrow().destroyedEnemyWalkers(0),Services.find(ObjectiveProgress.class).orElseThrow().destroyedEnemyWalkers(1),match.participants().stream().mapToInt(match::souls).sum());
             });}
-            c.waitAndRun(28100,()->{
+            c.runAtTick(29370,()->{
                 boolean natural=!match.active();System.out.println("WORLD-LONG naturalVictory="+natural+" at 28100 ticks");
                 if(!natural){
                     // Force no world state via API: finish by dealing actual damage to the remaining target entities, in their required order.
@@ -72,6 +76,49 @@ public final class WorldGameTests implements FabricGameTest {
                     ok(!match.active(),"objective chain did not finish round");System.out.println("WORLD-LONG directedEnd=true downs="+downs);
                 }
                 cmd.executeWithPrefix(srv.getCommandSource(),"deadlock stop");c.complete();
-            });});
+            });
+        }
+    }
+    /** Uses an actual boss and its natural crystal. Only positioning, initial boss KO and final hero KO are directed. */
+    static void rejuvIntegration(TestContext c,MatchAccess match,ServerWorld w){
+        var damage=Services.find(DamageService.class).orElseThrow();var weapons=Services.find(CombatService.class).orElseThrow();
+        final LivingEntity[] state=new LivingEntity[2];boolean[] charging={false};
+        c.runAtTick(180,()->{
+            var boss=npcs(w).stream().filter(e->e.getName().getString().equals("mid boss")).findFirst().orElseThrow();
+            var attacker=match.participants().iterator().next();
+            ok(boss.damage(w.getDamageSources().mobAttack(attacker),9999)&&!boss.isAlive(),"directed boss KO failed");
+        });
+        c.runAtTick(335,()->{
+            state[0]=match.participants().stream().filter(e->match.team(e)==0).findFirst().orElseThrow();
+            state[1]=npcs(w).stream().filter(e->e.getName().getString().equals("rejuvenator")).findFirst().orElseThrow();
+            ok(state[1].getCommandTags().contains("deadlockmc_rejuv_crystal"),"production drop has no combat tag");
+            // This platform is in the disposable GameTest arena, far above ordinary bot routes.
+            for(int x=-2;x<=2;x++)for(int z=-2;z<=4;z++)w.setBlockState(new BlockPos(x,153,z),Blocks.STONE.getDefaultState());
+            state[1].refreshPositionAndAngles(.5,154,2.5,0,0);state[1].setVelocity(0,0,0);
+            ok(!damage.damage(state[0],state[1],100,DamageService.Kind.BULLET)&&!damage.damage(state[0],state[1],100,DamageService.Kind.SPIRIT)
+               &&!damage.damage(state[0],state[1],100,DamageService.Kind.MELEE)&&state[1].isAlive(),"unearned crystal pickup");
+        });
+        for(int i=336;i<380;i++)c.runAtTick(i,()->{
+            var a=state[0];var b=state[1];if(!b.isAlive())return;
+            a.refreshPositionAndAngles(.5,154,.5,0,0);a.setVelocity(0,0,0);
+            a.lookAt(net.minecraft.command.argument.EntityAnchorArgumentType.EntityAnchor.EYES,b.getBoundingBox().getCenter());
+            if(!charging[0])charging[0]=weapons.melee(a,true);
+        });
+        c.runAtTick(381,()->{
+            var a=state[0];ok(charging[0]&&!state[1].isAlive(),"completed combat heavy did not claim real crystal");
+            a.refreshPositionAndAngles(.5,154,.5,0,0);a.setVelocity(0,0,0);
+            var enemy=match.participants().stream().filter(e->match.team(e)==1).findFirst().orElseThrow();int wallet=match.souls(enemy);
+            ok(a.damage(w.getDamageSources().mobAttack(enemy),9999)&&!a.isAlive(),"directed hero KO failed");
+            ok(match.respawnTicksRemaining(a)==60&&match.souls(enemy)==wallet,"real crystal did not suppress bounty and grant 60-tick revive");
+        });
+        c.runAtTick(443,()->{
+            var revived=w.getEntity(state[0].getUuid());ok(revived instanceof LivingEntity&&revived!=state[0]&&revived.isAlive(),"bot did not return by tick 62");
+            ok(revived.getY()>=153&&revived.getY()<155,"safe revive should return near the knockout, not the fountain");
+            var hero=(LivingEntity)revived;var enemy=match.participants().stream().filter(e->match.team(e)==1).findFirst().orElseThrow();int wallet=match.souls(enemy);
+            hero.damage(w.getDamageSources().mobAttack(enemy),9999);
+            ok(match.respawnTicksRemaining(hero)>60&&match.souls(enemy)>wallet,"credit reused or second KO bounty missing");
+            System.out.println("WORLD-REJUV actualBossDrop=true rawHitsRejected=true chargedHeavyClaim=true protectedRespawn=60 safeReturn=true secondKO=normal");
+            w.getServer().getCommandManager().executeWithPrefix(w.getServer().getCommandSource(),"deadlock stop");c.complete();
+        });
     }
 }

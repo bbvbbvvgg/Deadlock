@@ -18,6 +18,7 @@ loom {
             source sourceSets.worldTest
             runDir 'build/world-gametest'
             vmArg '-Dfabric-api.gametest'
+            if (providers.gradleProperty('worldRejuvTest').isPresent()) vmArg '-Ddeadlockmc.qa.rejuv=true'
             if (providers.gradleProperty('worldLongTest').isPresent()) vmArg '-Ddeadlockmc.qa.long=true'
             vmArg "-Dfabric-api.gametest.report-file=${layout.buildDirectory.file('world-gametest/report.xml').get().asFile}"
         }
