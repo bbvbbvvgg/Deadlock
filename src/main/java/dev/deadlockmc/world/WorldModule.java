@@ -415,7 +415,13 @@ public final class WorldModule implements WorldHooks, SpawnProvider, ObjectivePr
                 }
                 case BOT->{long remaining=m.respawnTicksRemaining(e);botDeaths.put(a.team+":"+a.tier,age+(int)(remaining>0?remaining:20*(8+Math.min(9,age/1200))));}
                 case CAMP->{if(kt>=0&&killer!=null)m.addSouls(killer,75+a.tier*50);pending.add(new Respawn(age+1200+400*a.tier,Role.CAMP,-1,a.lane,a.home,a.name,a.tier));}
-                case BOSS->{say("mid boss down • rejuvenators forming");for(int i=0;i<3;i++)pending.add(new Respawn(age+130,Role.CRYSTAL,-1,Lane.BROADWAY,new Point((i-1)*3,71,2),"rejuvenator",2));pending.add(new Respawn(age+20*60*6,Role.BOSS,-1,Lane.BROADWAY,MID,"mid boss",2));}
+                case BOSS->{
+                    say("mid boss down • rejuvenators forming");
+                    // The stepped pit has a floor at y=69 in the center and y=71 at x=±3, z=2.
+                    // Crystals are no-gravity actors: place their feet above the local tread, not inside it.
+                    for(int i=-1;i<=1;i++)pending.add(new Respawn(age+130,Role.CRYSTAL,-1,Lane.BROADWAY,new Point(i*3,i==0?70:72,2),"rejuvenator",2));
+                    pending.add(new Respawn(age+20*60*6,Role.BOSS,-1,Lane.BROADWAY,MID,"mid boss",2));
+                }
                 case CRYSTAL->{if(kt>=0&&killer!=null&&m.participant(killer)){
                     saved.reviveCredits.add(killer.getUuid());saved.markDirty();
                     rejuvUntil[kt]=age+2400;rewardTeam(kt,100);say("rejuvenator claimed • "+killer.getName().getString());

@@ -90,8 +90,15 @@ public final class WorldGameTests implements FabricGameTest {
         });
         c.runAtTick(335,()->{
             state[0]=match.participants().stream().filter(e->match.team(e)==0).findFirst().orElseThrow();
-            state[1]=npcs(w).stream().filter(e->e.getName().getString().equals("rejuvenator")).findFirst().orElseThrow();
-            ok(state[1].getCommandTags().contains("deadlockmc_rejuv_crystal"),"production drop has no combat tag");
+            var crystals=npcs(w).stream().filter(e->e.getName().getString().equals("rejuvenator")).toList();
+            ok(crystals.size()==3,"expected three living natural crystals in the pit, found "+crystals.size());
+            for(var crystal:crystals){
+                ok(crystal.getCommandTags().contains("deadlockmc_rejuv_crystal"),"production drop has no combat tag");
+                ok(Math.abs(crystal.getX())<7&&Math.abs(crystal.getZ())<7&&crystal.getY()>=70&&crystal.getY()<79,"crystal outside pit");
+                ok(w.isSpaceEmpty(crystal,crystal.getBoundingBox()),"crystal spawned in solid terrain at "+crystal.getBlockPos());
+            }
+            System.out.println("WORLD-REJUV-PIT liveCrystals=3 collisionFree=true");
+            state[1]=crystals.get(0);
             // This platform is in the disposable GameTest arena, far above ordinary bot routes.
             for(int x=-2;x<=2;x++)for(int z=-2;z<=4;z++)w.setBlockState(new BlockPos(x,153,z),Blocks.STONE.getDefaultState());
             state[1].refreshPositionAndAngles(.5,154,2.5,0,0);state[1].setVelocity(0,0,0);
