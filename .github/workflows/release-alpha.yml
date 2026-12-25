@@ -1,0 +1,44 @@
+name: Publish verified Alpha 0.1.0
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'releases/v0.1.0-alpha.1/**'
+      - '.github/workflows/release-alpha.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: release-v0.1.0-alpha.1
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch exact repository revision
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --depth 1 origin "${GITHUB_SHA}"
+          git checkout --detach FETCH_HEAD
+      - name: Check and publish prebuilt, tested assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir=releases/v0.1.0-alpha.1
+          tag=v0.1.0-alpha.1
+          tested=73dca67035095f7e19b8fd245f7881e8ac1dc728
+          (cd "$dir" && sha256sum -c SHA256SUMS)
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release already exists; refusing to overwrite it."
+            exit 0
+          fi
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$tested" --prerelease \
+            --title "Deadlock MC v0.1.0-alpha.1" --notes-file "$dir/RELEASE_NOTES.md" \
+            "$dir/deadlockmc-0.1.0-alpha.1.jar" "$dir/deadlock-alpha-qa.zip" "$dir/SHA256SUMS"
