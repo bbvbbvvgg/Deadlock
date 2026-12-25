@@ -1,6 +1,6 @@
 package dev.deadlockmc.platform.client;
 
-/** Match UI uses GUI units, not physical pixels. Keep shop at x5..117, ability cards at h-62, ammo at h-50. */
+/** Match UI uses GUI units, not physical pixels. Keep shop at x5..117, ability cards at h-62, health and ammo at h-33. */
 public record HudLayout(int scoreX,int scoreY,int scoreW,int hpX,int hpY,int hpW) {
     public static HudLayout fit(int w,int h){
         int scoreW=Math.min(236,Math.max(108,w-127));

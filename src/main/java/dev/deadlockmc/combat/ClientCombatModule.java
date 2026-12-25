@@ -85,11 +85,11 @@ public final class ClientCombatModule {
             var c=MinecraftClient.getInstance();var d=display;
             if(!active(c)||d==null||c.options.hudHidden||c.currentScreen!=null)return;
             int w=c.getWindow().getScaledWidth(),h=c.getWindow().getScaledHeight(),x=Math.round(w*dev.deadlockmc.api.ClientAim.x()),y=Math.round(h*dev.deadlockmc.api.ClientAim.y());
-            int top=h-50,left=Math.max(2,w-100); // Compact, bottom right, above the hotbar.
-            ctx.fill(left,top,w-3,top+22,0xbb141923);
+            var bounds=AmmoHudLayout.fit(w,h);int top=bounds.top(),left=bounds.left();
+            ctx.fill(left,top,bounds.right(),bounds.bottom(),0xbb141923);
             String line=d.ammo()+" / "+d.cap();ctx.drawTextWithShadow(c.textRenderer,line,left+4,top+2,d.ammo()==0?0xffff6565:0xfff3e5b3);
             String detail=d.stunned()?"×  stun":d.charging()?"››  melee":d.reload()>0?"↻  "+seconds(d.reload()):d.parry()>0?"◈  "+seconds(d.parry()):d.name();
-            ctx.drawTextWithShadow(c.textRenderer,detail,left+4,top+12,0xffbbcad6);
+            ctx.drawTextWithShadow(c.textRenderer,c.textRenderer.trimToWidth(detail,Math.max(0,bounds.right()-left-8)),left+4,top+12,0xffbbcad6);
             if(!c.options.getPerspective().isFirstPerson()){
                 int size=tick-kickTick<=1?5:3;
                 ctx.fill(x-1,y-1,x+2,y+2,0xaa192225);ctx.fill(x,y,x+1,y+1,0xfff0eed8);
